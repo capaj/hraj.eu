@@ -1,5 +1,5 @@
 import { createServerFn } from '@tanstack/react-start'
-import { db } from '../../drizzle/db'
+import { getRequestDatabase } from './requestDatabase'
 import { eventStatuses } from '../../drizzle/schema'
 import { z } from 'zod'
 import { getEventsHandler } from './getEventsHandler'
@@ -20,5 +20,5 @@ export const getEvents = createServerFn({ method: 'GET' })
   )
   .handler(async ({ data }) => {
     const viewerId = await getEventViewerId()
-    return getEventsHandler(db, data, viewerId)
+    return getEventsHandler(getRequestDatabase(), data, viewerId)
   })

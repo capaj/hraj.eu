@@ -78,12 +78,20 @@ test('getEventsHandler applies SQL ordering and max limit 50', async () => {
     }
   ]
 
+  eventRows.push({ ...eventRows[0], id: 'e2' })
+  let participantQueries = 0
   const fakeDb = {
     select: (shape) => {
       if (shape) {
         return {
           from: () => ({
-            where: () => []
+            where: () => {
+              participantQueries++
+              return [
+                { eventId: 'e1', userId: 'anna', status: 'confirmed', plusAttendees: [] },
+                { eventId: 'e2', userId: 'petr', status: 'waitlisted', plusAttendees: [] }
+              ]
+            }
           })
         }
       }
@@ -110,6 +118,9 @@ test('getEventsHandler applies SQL ordering and max limit 50', async () => {
 
   assert.equal(orderByCalls.length, 1)
   assert.deepEqual(limitCalls, [50])
-  assert.equal(events.length, 1)
-  assert.equal(events[0].id, 'e1')
+  assert.equal(participantQueries, 1)
+  assert.deepEqual(events.map(event => [event.id, event.participants, event.waitlist]), [
+    ['e1', ['anna'], []],
+    ['e2', [], ['petr']]
+  ])
 })

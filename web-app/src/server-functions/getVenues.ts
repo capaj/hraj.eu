@@ -1,10 +1,10 @@
 import { createServerFn } from '@tanstack/react-start'
 import { Venue } from '../types'
-import { db } from '../../drizzle/db'
+import { getRequestDatabase } from './requestDatabase'
 import { venueT } from '../../drizzle/schema'
 
 export const getVenues = createServerFn({ method: 'GET' }).handler(async () => {
-  const venuesFromDb = await db.select().from(venueT)
+  const venuesFromDb = await getRequestDatabase().select().from(venueT)
 
   const venues = venuesFromDb.map((venue) => {
     return {

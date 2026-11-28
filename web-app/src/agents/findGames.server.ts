@@ -1,5 +1,5 @@
 import { and, eq, sql } from 'drizzle-orm'
-import { db } from '../../drizzle/db'
+import { getRequestDatabase } from '../server-functions/requestDatabase'
 import { eventT, venueT } from '../../drizzle/schema'
 import { getEventViewerId } from '../server-functions/eventViewer'
 import { eventStart, publicUpcomingEvents } from '../server-functions/publicUpcomingEvents'
@@ -7,7 +7,7 @@ import type { EventSearchInput } from './eventSearch'
 
 export async function findGames({ city, sport }: EventSearchInput) {
   const viewerId = await getEventViewerId()
-  const rows = await db.select({
+  const rows = await getRequestDatabase().select({
     id: eventT.id,
     title: eventT.title,
     sport: eventT.sport,

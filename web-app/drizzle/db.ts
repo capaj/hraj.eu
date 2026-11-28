@@ -22,10 +22,13 @@ const fetchCompat: typeof fetch = async (input, init) => {
   return fetch(input as Request, init)
 }
 
-const turso = createClient({
-  url: env.TURSO_DATABASE_URL!,
-  authToken: env.TURSO_AUTH_TOKEN!,
-  fetch: fetchCompat // why is this necessary???? TODO figure out
-})
+export function createDatabase() {
+  const client = createClient({
+    url: env.TURSO_DATABASE_URL!,
+    authToken: env.TURSO_AUTH_TOKEN!,
+    fetch: fetchCompat
+  })
+  return drizzle(client, { schema })
+}
 
-export const db = drizzle(turso, { schema })
+export const db = createDatabase()

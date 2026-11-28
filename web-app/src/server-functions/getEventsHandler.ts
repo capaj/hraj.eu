@@ -96,79 +96,83 @@ export async function getEventsHandler(
           )
           .limit(50)
 
-  const eventsWithParticipants = await Promise.all(
-    eventsFromDb.map(async (event: any) => {
-      const participants = await db
-        .select({
-          userId: participantT.userId,
-          status: participantT.status,
-          plusAttendees: participantT.plusAttendees
-        })
-        .from(participantT)
-        .where(eq(participantT.eventId, event.id))
+  if (!eventsFromDb.length) return []
 
-      const confirmedParticipants = participants
-        .filter((p: any) => p.status === 'confirmed')
-        .map((p: any) => p.userId)
+  const rows = await db.select({
+    eventId: participantT.eventId,
+    userId: participantT.userId,
+    status: participantT.status,
+    plusAttendees: participantT.plusAttendees
+  }).from(participantT).where(inArray(participantT.eventId, eventsFromDb.map((event: any) => event.id)))
 
-      const waitlistedParticipants = participants
-        .filter((p: any) => p.status === 'waitlisted')
-        .map((p: any) => p.userId)
+  const byEvent = new Map<string, typeof rows>()
+  for (const row of rows) {
+    const group = byEvent.get(row.eventId)
+    if (group) group.push(row)
+    else byEvent.set(row.eventId, [row])
+  }
 
-      const participantPlusOnes = participants.reduce(
-        (acc: Record<string, string[]>, participant: any) => {
-          acc[participant.userId] = getEventGuestNames(
-            participant.plusAttendees
-          )
-          return acc
-        },
-        {}
-      )
+  return eventsFromDb.map((event: any) => {
+    const participants = byEvent.get(event.id) ?? []
+    const confirmedParticipants = participants
+      .filter((p: any) => p.status === 'confirmed')
+      .map((p: any) => p.userId)
 
-      return {
-        id: event.id,
-        title: event.title,
-        description: event.description || '',
-        sport: event.sport,
-        venueId: event.venueId || '',
-        date: new Date(event.date),
-        startTime: event.startTime,
-        duration: event.duration,
-        minParticipants: event.minParticipants,
-        idealParticipants: event.idealParticipants || undefined,
-        maxParticipants: event.maxParticipants,
-        reservedParticipants: event.reservedParticipants ?? 0,
-        cancellationDeadlineHours: event.cancellationDeadlineMinutes
-          ? Math.floor(event.cancellationDeadlineMinutes / 60)
-          : undefined,
-        price: event.price || undefined,
-        currency: event.currency,
-        paymentMode: event.paymentMode,
-        requirePayment: event.requirePayment,
-        pricePerPersonCents: event.pricePerPersonCents ?? undefined,
-        pendingPayment: participants.filter((p: any) => p.status === 'pending_payment').map((p: any) => p.userId),
-        paymentDetails: event.paymentDetails || undefined,
-        gameRules: event.gameRules || undefined,
-        cutoffTime: new Date(
-          new Date(event.date).getTime() -
-            (event.cancellationDeadlineMinutes || 0) * 60 * 1000
-        ),
-        isPublic: event.isPublic,
-        organizerId: event.organizerId,
-        participants: confirmedParticipants,
-        waitlist: waitlistedParticipants,
-        participantPlusOnes,
-        status: event.status,
-        allowedSkillLevels: event.requiredSkillLevel
-          ? [event.requiredSkillLevel]
-          : undefined,
-        requireSkillLevel: !!event.requiredSkillLevel,
-        qrCodeImages: event.qrCodeImages || [],
-        createdAt: new Date(event.createdAt),
-        updatedAt: new Date(event.updatedAt)
-      }
-    })
-  )
+    const waitlistedParticipants = participants
+      .filter((p: any) => p.status === 'waitlisted')
+      .map((p: any) => p.userId)
 
-  return eventsWithParticipants
+    const participantPlusOnes = participants.reduce(
+      (acc: Record<string, string[]>, participant: any) => {
+        acc[participant.userId] = getEventGuestNames(
+          participant.plusAttendees
+        )
+        return acc
+      },
+      {}
+    )
+
+    return {
+      id: event.id,
+      title: event.title,
+      description: event.description || '',
+      sport: event.sport,
+      venueId: event.venueId || '',
+      date: new Date(event.date),
+      startTime: event.startTime,
+      duration: event.duration,
+      minParticipants: event.minParticipants,
+      idealParticipants: event.idealParticipants || undefined,
+      maxParticipants: event.maxParticipants,
+      reservedParticipants: event.reservedParticipants ?? 0,
+      cancellationDeadlineHours: event.cancellationDeadlineMinutes
+        ? Math.floor(event.cancellationDeadlineMinutes / 60)
+        : undefined,
+      price: event.price || undefined,
+      currency: event.currency,
+      paymentMode: event.paymentMode,
+      requirePayment: event.requirePayment,
+      pricePerPersonCents: event.pricePerPersonCents ?? undefined,
+      pendingPayment: participants.filter((p: any) => p.status === 'pending_payment').map((p: any) => p.userId),
+      paymentDetails: event.paymentDetails || undefined,
+      gameRules: event.gameRules || undefined,
+      cutoffTime: new Date(
+        new Date(event.date).getTime() -
+          (event.cancellationDeadlineMinutes || 0) * 60 * 1000
+      ),
+      isPublic: event.isPublic,
+      organizerId: event.organizerId,
+      participants: confirmedParticipants,
+      waitlist: waitlistedParticipants,
+      participantPlusOnes,
+      status: event.status,
+      allowedSkillLevels: event.requiredSkillLevel
+        ? [event.requiredSkillLevel]
+        : undefined,
+      requireSkillLevel: !!event.requiredSkillLevel,
+      qrCodeImages: event.qrCodeImages || [],
+      createdAt: new Date(event.createdAt),
+      updatedAt: new Date(event.updatedAt)
+    }
+  })
 }
