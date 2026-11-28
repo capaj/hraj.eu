@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+  "name": "eu.hraj/games",
+  "version": "1.0.0",
+  "description": "Find upcoming public sports games by city and sport.",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://hraj.eu/api/mcp",
+      "supportedProtocolVersions": [
+        "2025-11-25",
+        "2025-06-18",
+        "2025-03-26"
+      ]
+    }
+  ]
+}

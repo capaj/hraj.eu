@@ -1,0 +1,15 @@
+{
+  "serverInfo": {
+    "name": "eu.hraj/games",
+    "version": "1.0.0"
+  },
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://hraj.eu/api/mcp"
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": true
+    }
+  }
+}

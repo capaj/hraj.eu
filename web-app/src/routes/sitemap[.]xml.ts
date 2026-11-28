@@ -1,7 +1,6 @@
 import { getEventViewerId } from '~/server-functions/eventViewer'
-import { eventsVisibleToUser } from '~/server-functions/organizerBlockPolicy'
+import { eventStart, publicUpcomingEvents } from '~/server-functions/publicUpcomingEvents'
 import { createFileRoute } from '@tanstack/react-router'
-import { and, eq, inArray, isNull, lte, or, sql } from 'drizzle-orm'
 import { db } from '../../drizzle/db'
 import { eventT } from '../../drizzle/schema'
 
@@ -58,27 +57,14 @@ function renderSitemap(urls: SitemapUrl[]) {
 }
 
 async function getPublicUpcomingEventUrls(origin: string, viewerId?: string): Promise<SitemapUrl[]> {
-  const eventDateTimeSql = sql`datetime(${eventT.date} || ' ' || ${eventT.startTime})`
-
   const events = await db
     .select({
       id: eventT.id,
       updatedAt: eventT.updatedAt
     })
     .from(eventT)
-    .where(
-      and(
-        eq(eventT.isPublic, true),
-        eventsVisibleToUser(viewerId),
-        inArray(eventT.status, ['open', 'confirmed']),
-        sql`${eventDateTimeSql} >= datetime('now')`,
-        or(
-          isNull(eventT.coreGroupExclusiveUntil),
-          lte(eventT.coreGroupExclusiveUntil, new Date())
-        )
-      )
-    )
-    .orderBy(eventDateTimeSql)
+    .where(publicUpcomingEvents(viewerId))
+    .orderBy(eventStart)
     .limit(1000)
 
   return events.map((event) => ({

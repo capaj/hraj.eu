@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "find-games",
+      "type": "skill-md",
+      "description": "Find upcoming public amateur sports games on hraj.eu by city or sport and link players to the event page.",
+      "url": "/.well-known/agent-skills/find-games/SKILL.md",
+      "digest": "sha256:99ae243d88a6f55730aafb47ab05e75e7ad7127ef5697bd3e0ac2873359497bf"
+    }
+  ]
+}

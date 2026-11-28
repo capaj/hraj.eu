@@ -1,0 +1,126 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "hraj.eu public games",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://hraj.eu"
+    }
+  ],
+  "paths": {
+    "/api/events": {
+      "get": {
+        "operationId": "find_games",
+        "summary": "Find up to 50 upcoming public games, earliest first",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "city",
+            "description": "Venue city, for example Brno",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          {
+            "in": "query",
+            "name": "sport",
+            "description": "Sport identifier, for example futsal",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching games",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "maxItems": 50,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "title",
+                      "sport",
+                      "date",
+                      "startTime",
+                      "url",
+                      "city",
+                      "venue"
+                    ],
+                    "properties": {
+                      "title": {
+                        "type": "string"
+                      },
+                      "sport": {
+                        "type": "string"
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "startTime": {
+                        "type": "string"
+                      },
+                      "url": {
+                        "type": "string",
+                        "format": "uri"
+                      },
+                      "city": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "venue": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters"
+          }
+        }
+      }
+    },
+    "/api/status": {
+      "get": {
+        "operationId": "getStatus",
+        "summary": "Check Worker availability",
+        "responses": {
+          "200": {
+            "description": "The Worker can serve requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status"
+                  ],
+                  "properties": {
+                    "status": {
+                      "const": "ok"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

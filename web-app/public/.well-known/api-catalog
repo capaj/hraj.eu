@@ -1,0 +1,25 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://hraj.eu/api/events",
+      "service-desc": [
+        {
+          "href": "https://hraj.eu/api/openapi.json",
+          "type": "application/json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://hraj.eu/.well-known/agent-skills/find-games/SKILL.md",
+          "type": "text/markdown"
+        }
+      ],
+      "status": [
+        {
+          "href": "https://hraj.eu/api/status",
+          "type": "application/json"
+        }
+      ]
+    }
+  ]
+}

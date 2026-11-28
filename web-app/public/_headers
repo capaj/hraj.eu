@@ -1,0 +1,11 @@
+/.well-known/api-catalog
+  Content-Type: application/linkset+json
+
+/.well-known/ai-catalog.json
+  Access-Control-Allow-Origin: *
+
+/.well-known/agent-skills/find-games/SKILL.md
+  Content-Type: text/markdown; charset=utf-8
+
+/api/mcp/server-card
+  Content-Type: application/mcp-server-card+json

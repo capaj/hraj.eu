@@ -1,5 +1,5 @@
-import { eventsVisibleToUser } from './organizerBlockPolicy'
-import { and, eq, inArray, isNull, lte, or, sql } from 'drizzle-orm'
+import { eventStart, publicUpcomingEvents } from './publicUpcomingEvents'
+import { eq } from 'drizzle-orm'
 import { db } from '../../drizzle/db'
 import { eventT, participantT, venueT } from '../../drizzle/schema'
 import { Event, Venue } from '../types'
@@ -16,8 +16,6 @@ import { getEventGuestNames } from '~/lib/eventGuests'
 
 type EventRow = typeof eventT.$inferSelect
 type VenueRow = typeof venueT.$inferSelect
-
-const PUBLIC_EVENT_STATUSES = ['open', 'confirmed'] as const
 
 function mapVenue(venue: VenueRow): Venue {
   return {
@@ -123,24 +121,11 @@ async function mapEvent(event: EventRow): Promise<Event> {
 }
 
 async function getPublicUpcomingEvents(viewerId?: string) {
-  const eventDateTimeSql = sql`datetime(${eventT.date} || ' ' || ${eventT.startTime})`
-
   return db
     .select()
     .from(eventT)
-    .where(
-      and(
-        eventsVisibleToUser(viewerId),
-        eq(eventT.isPublic, true),
-        inArray(eventT.status, PUBLIC_EVENT_STATUSES),
-        sql`${eventDateTimeSql} >= datetime('now')`,
-        or(
-          isNull(eventT.coreGroupExclusiveUntil),
-          lte(eventT.coreGroupExclusiveUntil, new Date())
-        )
-      )
-    )
-    .orderBy(eventDateTimeSql)
+    .where(publicUpcomingEvents(viewerId))
+    .orderBy(eventStart)
 }
 
 async function getLandingInventory(viewerId?: string) {

@@ -4,7 +4,7 @@
 	"account_id": "fbd16d9252980833034caa69e11aa064",
   "compatibility_date": "2025-11-14",
   "compatibility_flags": ["nodejs_compat"],
-  "main": "@tanstack/react-start/server-entry",
+  "main": "./src/server.ts",
   "observability": {
     "enabled": true
   },

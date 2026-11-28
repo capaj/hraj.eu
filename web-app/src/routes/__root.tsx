@@ -9,6 +9,7 @@ import {
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
 import { useEffect } from 'react'
 import { Header } from '../components/layout/Header'
+import { registerGameSearch } from '~/agents/webMcp'
 import { Providers } from '~/lib/providers'
 import appCss from '../styles/app.css?url'
 import { buildSeoMeta } from '~/lib/seo'
@@ -74,6 +75,7 @@ export const Route = createRootRoute({
 })
 
 function RootComponent() {
+  useEffect(registerGameSearch, [])
   const isScenario = useRouterState({
     select: (state) => state.location.pathname.startsWith('/scenarios/')
   })

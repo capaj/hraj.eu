@@ -160,6 +160,16 @@ Deployment targets Cloudflare Workers, configured separately in [web-app/wrangle
 
 Deployment migration tooling needs `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` in its process environment (or `.dev.vars`); deployed Worker secrets alone do not configure the local Drizzle CLI. Treat migration/deployment scripts as maintainer operations, not local setup or routine verification commands.
 
+### Agent discovery
+
+The homepage advertises the API catalog and serves Markdown to clients requesting `text/markdown`. The read-only `find_games` search is available through `GET /api/events`, Streamable HTTP MCP at `/api/mcp`, and WebMCP. The skill and OpenAPI description are linked from `/.well-known/api-catalog`.
+
+Cloudflare hosts the following DNS-AID record. Its private-use parameter points to the ARD manifest. Porkbun holds the registry DNSSEC delegation for the Cloudflare signing key.
+
+```dns
+_index._agents.hraj.eu. 300 IN SVCB 1 hraj.eu. alpn="h2,h3" port=443 key65400="https://hraj.eu/.well-known/ai-catalog.json"
+```
+
 ### Fio banka integration
 
 See [Fio payment setup and behavior](web-app/FIO_PAYMENTS.md) for secrets, the generated migration, payment matching, and the development scenario.

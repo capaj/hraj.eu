@@ -26,6 +26,9 @@ import { Route as UserProfileRouteImport } from './routes/user-profile'
 import { Route as VenuesRouteImport } from './routes/venues'
 import { Route as CitySlugSportSlugRouteImport } from './routes/$citySlug/$sportSlug'
 import { Route as AdminEventBansRouteImport } from './routes/admin/event-bans'
+import { Route as ApiEventsRouteImport } from './routes/api/events'
+import { Route as ApiMcpRouteImport } from './routes/api/mcp'
+import { Route as ApiStatusRouteImport } from './routes/api/status'
 import { Route as AuthPathnameRouteImport } from './routes/auth/$pathname'
 import { Route as CitiesCitySlugRouteImport } from './routes/cities/$citySlug'
 import { Route as EditEventEventIdRouteImport } from './routes/edit-event.$eventId'
@@ -135,6 +138,21 @@ const CitySlugSportSlugRoute = CitySlugSportSlugRouteImport.update({
 const AdminEventBansRoute = AdminEventBansRouteImport.update({
   id: '/admin/event-bans',
   path: '/admin/event-bans',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiEventsRoute = ApiEventsRouteImport.update({
+  id: '/api/events',
+  path: '/api/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMcpRoute = ApiMcpRouteImport.update({
+  id: '/api/mcp',
+  path: '/api/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiStatusRoute = ApiStatusRouteImport.update({
+  id: '/api/status',
+  path: '/api/status',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthPathnameRoute = AuthPathnameRouteImport.update({
@@ -288,6 +306,9 @@ export interface FileRoutesByFullPath {
   '/venues': typeof VenuesRoute
   '/$citySlug/$sportSlug': typeof CitySlugSportSlugRoute
   '/admin/event-bans': typeof AdminEventBansRoute
+  '/api/events': typeof ApiEventsRoute
+  '/api/mcp': typeof ApiMcpRoute
+  '/api/status': typeof ApiStatusRoute
   '/auth/$pathname': typeof AuthPathnameRoute
   '/cities/$citySlug': typeof CitiesCitySlugRoute
   '/edit-event/$eventId': typeof EditEventEventIdRoute
@@ -332,6 +353,9 @@ export interface FileRoutesByTo {
   '/venues': typeof VenuesRoute
   '/$citySlug/$sportSlug': typeof CitySlugSportSlugRoute
   '/admin/event-bans': typeof AdminEventBansRoute
+  '/api/events': typeof ApiEventsRoute
+  '/api/mcp': typeof ApiMcpRoute
+  '/api/status': typeof ApiStatusRoute
   '/auth/$pathname': typeof AuthPathnameRoute
   '/cities/$citySlug': typeof CitiesCitySlugRoute
   '/edit-event/$eventId': typeof EditEventEventIdRoute
@@ -377,6 +401,9 @@ export interface FileRoutesById {
   '/venues': typeof VenuesRoute
   '/$citySlug/$sportSlug': typeof CitySlugSportSlugRoute
   '/admin/event-bans': typeof AdminEventBansRoute
+  '/api/events': typeof ApiEventsRoute
+  '/api/mcp': typeof ApiMcpRoute
+  '/api/status': typeof ApiStatusRoute
   '/auth/$pathname': typeof AuthPathnameRoute
   '/cities/$citySlug': typeof CitiesCitySlugRoute
   '/edit-event/$eventId': typeof EditEventEventIdRoute
@@ -423,6 +450,9 @@ export interface FileRouteTypes {
     | '/venues'
     | '/$citySlug/$sportSlug'
     | '/admin/event-bans'
+    | '/api/events'
+    | '/api/mcp'
+    | '/api/status'
     | '/auth/$pathname'
     | '/cities/$citySlug'
     | '/edit-event/$eventId'
@@ -467,6 +497,9 @@ export interface FileRouteTypes {
     | '/venues'
     | '/$citySlug/$sportSlug'
     | '/admin/event-bans'
+    | '/api/events'
+    | '/api/mcp'
+    | '/api/status'
     | '/auth/$pathname'
     | '/cities/$citySlug'
     | '/edit-event/$eventId'
@@ -511,6 +544,9 @@ export interface FileRouteTypes {
     | '/venues'
     | '/$citySlug/$sportSlug'
     | '/admin/event-bans'
+    | '/api/events'
+    | '/api/mcp'
+    | '/api/status'
     | '/auth/$pathname'
     | '/cities/$citySlug'
     | '/edit-event/$eventId'
@@ -556,6 +592,9 @@ export interface RootRouteChildren {
   VenuesRoute: typeof VenuesRoute
   CitySlugSportSlugRoute: typeof CitySlugSportSlugRoute
   AdminEventBansRoute: typeof AdminEventBansRoute
+  ApiEventsRoute: typeof ApiEventsRoute
+  ApiMcpRoute: typeof ApiMcpRoute
+  ApiStatusRoute: typeof ApiStatusRoute
   AuthPathnameRoute: typeof AuthPathnameRoute
   CitiesCitySlugRoute: typeof CitiesCitySlugRoute
   EditEventEventIdRoute: typeof EditEventEventIdRoute
@@ -702,6 +741,27 @@ declare module '@tanstack/react-router' {
       path: '/admin/event-bans'
       fullPath: '/admin/event-bans'
       preLoaderRoute: typeof AdminEventBansRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/events': {
+      id: '/api/events'
+      path: '/api/events'
+      fullPath: '/api/events'
+      preLoaderRoute: typeof ApiEventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mcp': {
+      id: '/api/mcp'
+      path: '/api/mcp'
+      fullPath: '/api/mcp'
+      preLoaderRoute: typeof ApiMcpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/status': {
+      id: '/api/status'
+      path: '/api/status'
+      fullPath: '/api/status'
+      preLoaderRoute: typeof ApiStatusRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth/$pathname': {
@@ -900,6 +960,9 @@ const rootRouteChildren: RootRouteChildren = {
   VenuesRoute: VenuesRoute,
   CitySlugSportSlugRoute: CitySlugSportSlugRoute,
   AdminEventBansRoute: AdminEventBansRoute,
+  ApiEventsRoute: ApiEventsRoute,
+  ApiMcpRoute: ApiMcpRoute,
+  ApiStatusRoute: ApiStatusRoute,
   AuthPathnameRoute: AuthPathnameRoute,
   CitiesCitySlugRoute: CitiesCitySlugRoute,
   EditEventEventIdRoute: EditEventEventIdRoute,

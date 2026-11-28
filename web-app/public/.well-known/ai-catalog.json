@@ -1,0 +1,39 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "hraj.eu",
+    "identifier": "did:web:hraj.eu"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:hraj.eu:api:games",
+      "displayName": "Public sports events API",
+      "type": "application/json",
+      "url": "https://hraj.eu/api/openapi.json",
+      "representativeQueries": [
+        "Which public futsal games are coming up?",
+        "Find games at venues in Brno."
+      ]
+    },
+    {
+      "identifier": "urn:air:hraj.eu:server:games",
+      "displayName": "Sports event search MCP server",
+      "type": "application/mcp-server-card+json",
+      "url": "https://hraj.eu/api/mcp/server-card",
+      "representativeQueries": [
+        "Which MCP server can find volleyball games?",
+        "Find an MCP tool to look up local team sports."
+      ]
+    },
+    {
+      "identifier": "urn:air:hraj.eu:skill:find-games",
+      "displayName": "Find games on hraj.eu",
+      "type": "text/markdown",
+      "url": "https://hraj.eu/.well-known/agent-skills/find-games/SKILL.md",
+      "representativeQueries": [
+        "How do I find a game in my city?",
+        "How do I share the current event page with a player?"
+      ]
+    }
+  ]
+}
