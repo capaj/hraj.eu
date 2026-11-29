@@ -100,6 +100,22 @@ export type CreateEventFormData = Omit<
   coreGroupExclusiveHours: number
 }
 
+type EventFormDraft = Omit<
+  CreateEventFormData,
+  'reservedParticipants' | 'coreGroupExclusiveHours'
+> & {
+  maxParticipantsInput: string
+  reservedParticipants: string
+  coreGroupExclusiveHours: string
+}
+
+function getCoreGroupExclusiveHours(until: Date) {
+  const hours = Math.round(
+    (new Date(until).getTime() - Date.now()) / (60 * 60 * 1000)
+  )
+  return Math.min(24 * 14, Math.max(2, hours))
+}
+
 interface CreateEventFormProps {
   onSubmit: (eventData: CreateEventFormData) => Promise<void> | void
   onCancel: () => void
@@ -151,7 +167,7 @@ export const CreateEventForm: React.FC<CreateEventFormProps> = ({
     maxParticipants: initialData?.maxParticipants ?? 10
   })
 
-  const [formData, setFormData] = useState<CreateEventFormData>({
+  const [formData, setFormData] = useState<EventFormDraft>({
     title: initialData?.title || '',
     sport: initialData?.sport || '',
     venueId: initialData?.venueId || '',
@@ -159,7 +175,8 @@ export const CreateEventForm: React.FC<CreateEventFormProps> = ({
     startTime: initialData?.startTime || '18:00',
     duration: initialData?.duration || 90,
     ...initialParticipantLimits,
-    reservedParticipants: initialData?.reservedParticipants || 0,
+    maxParticipantsInput: String(initialParticipantLimits.maxParticipants),
+    reservedParticipants: String(initialData?.reservedParticipants ?? 0),
     cancellationHours: initialData?.cancellationHours ?? 2,
     cancellationMinutes: initialData?.cancellationMinutes ?? 0,
     price: initialData?.price || '',
@@ -175,8 +192,8 @@ export const CreateEventForm: React.FC<CreateEventFormProps> = ({
     enableCoreGroup: Boolean(initialData?.coreGroupId),
     coreGroupId: initialData?.coreGroupId || '',
     coreGroupExclusiveHours: initialData?.coreGroupExclusiveUntil
-      ? Math.min(24 * 14, Math.max(2, Math.round((new Date(initialData.coreGroupExclusiveUntil).getTime() - Date.now()) / (60 * 60 * 1000))))
-      : 48
+      ? String(getCoreGroupExclusiveHours(initialData.coreGroupExclusiveUntil))
+      : '48'
   })
 
   const calculatedPaymentAmountCents = formData.price
@@ -211,6 +228,10 @@ export const CreateEventForm: React.FC<CreateEventFormProps> = ({
         return {
           ...prev,
           ...participantLimits,
+          maxParticipantsInput:
+            initialData.maxParticipants == null
+              ? prev.maxParticipantsInput
+              : String(participantLimits.maxParticipants),
           title: initialData.title || prev.title,
           sport: initialData.sport || prev.sport,
           venueId: initialData.venueId || prev.venueId,
@@ -218,7 +239,9 @@ export const CreateEventForm: React.FC<CreateEventFormProps> = ({
           startTime: initialData.startTime || prev.startTime,
           duration: initialData.duration || prev.duration,
           reservedParticipants:
-            initialData.reservedParticipants ?? prev.reservedParticipants,
+            initialData.reservedParticipants == null
+              ? prev.reservedParticipants
+              : String(initialData.reservedParticipants),
           cancellationHours: initialData.cancellationHours ?? prev.cancellationHours,
           cancellationMinutes: initialData.cancellationMinutes ?? prev.cancellationMinutes,
           price: initialData.price ?? prev.price,
@@ -234,7 +257,7 @@ export const CreateEventForm: React.FC<CreateEventFormProps> = ({
           enableCoreGroup: initialData.coreGroupId ? true : prev.enableCoreGroup,
           coreGroupId: initialData.coreGroupId || prev.coreGroupId,
           coreGroupExclusiveHours: initialData.coreGroupExclusiveUntil
-            ? Math.min(24 * 14, Math.max(2, Math.round((new Date(initialData.coreGroupExclusiveUntil).getTime() - Date.now()) / (60 * 60 * 1000))))
+            ? String(getCoreGroupExclusiveHours(initialData.coreGroupExclusiveUntil))
             : prev.coreGroupExclusiveHours
         }
       })
@@ -272,18 +295,36 @@ export const CreateEventForm: React.FC<CreateEventFormProps> = ({
       return
     }
 
+    const coreGroupExclusiveHours = Number(formData.coreGroupExclusiveHours || '2')
     if (formData.enableCoreGroup) {
       if (!formData.coreGroupId) {
         alert(i18n._(msg`Please select a core group.`))
         return
       }
-      if (formData.coreGroupExclusiveHours < 2 || formData.coreGroupExclusiveHours > 24 * 14) {
+      if (coreGroupExclusiveHours < 2 || coreGroupExclusiveHours > 24 * 14) {
         alert(i18n._(msg`Core group window must be between 2 hours and 14 days.`))
         return
       }
     }
 
-    onSubmit(formData)
+    // Enter can submit from the maximum players field before it loses focus.
+    const { maxParticipantsInput, ...data } = formData
+    const participantLimits = normalizeEventParticipantLimits({
+      ...data,
+      maxParticipants: Number(maxParticipantsInput)
+    })
+    if (participantLimits.maxParticipants !== data.maxParticipants) {
+      handleParticipantLimitsChange(participantLimits)
+    }
+    onSubmit({
+      ...data,
+      ...participantLimits,
+      reservedParticipants: Math.min(
+        Number(data.reservedParticipants),
+        participantLimits.maxParticipants - 1
+      ),
+      coreGroupExclusiveHours
+    })
   }
 
   // `qrCodeImages` is managed via this helper only; `handleChange` intentionally excludes it.
@@ -341,10 +382,10 @@ export const CreateEventForm: React.FC<CreateEventFormProps> = ({
   }
 
   const handleChange = <
-    K extends Exclude<keyof CreateEventFormData, 'qrCodeImages'>
+    K extends Exclude<keyof EventFormDraft, 'qrCodeImages'>
   >(
     field: K,
-    value: CreateEventFormData[K]
+    value: EventFormDraft[K]
   ) => {
     setFormData((prev) => ({
       ...prev,
@@ -355,14 +396,18 @@ export const CreateEventForm: React.FC<CreateEventFormProps> = ({
   const handleParticipantLimitsChange = (
     participantLimits: EventParticipantLimits
   ) => {
-    setFormData((prev) => ({
-      ...prev,
-      ...participantLimits,
-      reservedParticipants: Math.min(
-        prev.reservedParticipants ?? 0,
-        participantLimits.maxParticipants - 1
-      )
-    }))
+    setFormData((prev) => {
+      const maxReserved = participantLimits.maxParticipants - 1
+      return {
+        ...prev,
+        ...participantLimits,
+        reservedParticipants:
+          participantLimits.maxParticipants < prev.maxParticipants &&
+          Number(prev.reservedParticipants) > maxReserved
+            ? String(maxReserved)
+            : prev.reservedParticipants
+      }
+    })
   }
 
   const handleSkillLevelToggle = (skillLevel: SkillLevel) => {
@@ -850,26 +895,21 @@ export const CreateEventForm: React.FC<CreateEventFormProps> = ({
 
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label
+                    htmlFor="reservedParticipants"
+                    className="block text-sm font-medium text-gray-700 mb-2"
+                  >
                     <Trans>Reserved spots</Trans>
                   </label>
                   <input
+                    id="reservedParticipants"
                     type="number"
                     value={formData.reservedParticipants}
-                    onChange={(e) =>
-                      handleChange(
-                        'reservedParticipants',
-                        Math.max(
-                          0,
-                          Math.min(
-                            parseInt(e.target.value || '0', 10) || 0,
-                            Math.max(formData.maxParticipants - 1, 0)
-                          )
-                        )
-                      )
+                    onChange={(event) =>
+                      handleChange('reservedParticipants', event.currentTarget.value)
                     }
                     min={0}
-                    max={Math.max(formData.maxParticipants - 1, 0)}
+                    max={formData.maxParticipants - 1}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                   />
                   <p className="text-xs text-gray-500 mt-1">
@@ -888,6 +928,10 @@ export const CreateEventForm: React.FC<CreateEventFormProps> = ({
 
               <ParticipantCapacityFields
                 value={formData}
+                maxParticipantsInput={formData.maxParticipantsInput}
+                onMaxParticipantsInputChange={(value) =>
+                  handleChange('maxParticipantsInput', value)
+                }
                 onChange={handleParticipantLimitsChange}
               />
 
@@ -1251,16 +1295,21 @@ export const CreateEventForm: React.FC<CreateEventFormProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label
+                      htmlFor="coreGroupExclusiveHours"
+                      className="block text-sm font-medium text-gray-700 mb-2"
+                    >
                       <Trans>Early access duration from now (hours)</Trans>
                     </label>
                     <input
+                      id="coreGroupExclusiveHours"
                       type="number"
                       min={2}
                       max={24 * 14}
+                      required
                       value={formData.coreGroupExclusiveHours}
-                      onChange={(e) =>
-                        handleChange('coreGroupExclusiveHours', Number(e.target.value || 2))
+                      onChange={(event) =>
+                        handleChange('coreGroupExclusiveHours', event.currentTarget.value)
                       }
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                     />

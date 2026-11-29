@@ -33,6 +33,7 @@ interface AddVenueModalProps {
   onClose: () => void
   onSubmit: (venueData: Partial<Venue>) => void
   initialData?: Venue | null
+  loadMapsApiKey?: () => Promise<string>
 }
 
 const DEFAULT_FORM_DATA = {
@@ -48,7 +49,7 @@ const DEFAULT_FORM_DATA = {
   phone: '',
   email: '',
   website: '',
-  price: 0,
+  price: '',
   currency: 'CZK'
 }
 
@@ -56,7 +57,8 @@ export const AddVenueModal: React.FC<AddVenueModalProps> = ({
   isOpen,
   onClose,
   onSubmit,
-  initialData
+  initialData,
+  loadMapsApiKey = getGoogleMapsApiKey
 }) => {
   useLingui()
 
@@ -78,10 +80,10 @@ export const AddVenueModal: React.FC<AddVenueModalProps> = ({
 
   // Fetch Google Maps API key
   useEffect(() => {
-    getGoogleMapsApiKey().then((key) => {
+    loadMapsApiKey().then((key) => {
       setGoogleMapsApiKey(key)
     })
-  }, [])
+  }, [loadMapsApiKey])
 
   useEffect(() => {
     let ignoreGeolocation = false
@@ -101,7 +103,7 @@ export const AddVenueModal: React.FC<AddVenueModalProps> = ({
         phone: initialData.contactInfo?.phone || '',
         email: initialData.contactInfo?.email || '',
         website: initialData.contactInfo?.website || '',
-        price: initialData.price || 0,
+        price: initialData.price ? String(initialData.price) : '',
         currency: initialData.currency || 'CZK'
       })
       setImages(initialData.photos || [])
@@ -175,7 +177,7 @@ export const AddVenueModal: React.FC<AddVenueModalProps> = ({
         phone: initialData.contactInfo?.phone || '',
         email: initialData.contactInfo?.email || '',
         website: initialData.contactInfo?.website || '',
-        price: initialData.price || 0,
+        price: initialData.price ? String(initialData.price) : '',
         currency: initialData.currency || 'CZK'
       }
       : DEFAULT_FORM_DATA
@@ -192,7 +194,12 @@ export const AddVenueModal: React.FC<AddVenueModalProps> = ({
     const isDifferent = (a: any, b: any) =>
       JSON.stringify(a) !== JSON.stringify(b)
 
-    if (isDifferent(formData, baseFormData)) return true
+    if (
+      isDifferent(
+        { ...formData, price: Number(formData.price) },
+        { ...baseFormData, price: Number(baseFormData.price) }
+      )
+    ) return true
     if (isDifferent(images, baseImages)) return true
     if (orientationPlan !== basePlan) return true
 
@@ -373,7 +380,7 @@ export const AddVenueModal: React.FC<AddVenueModalProps> = ({
           email: formData.email.trim() || '',
           website: formData.website.trim() || ''
         },
-        price: formData.price,
+        price: Number(formData.price),
         currency: formData.currency,
         lat: location.lat,
         lng: location.lng
@@ -418,22 +425,7 @@ export const AddVenueModal: React.FC<AddVenueModalProps> = ({
       onClose()
 
       // Reset form
-      setFormData({
-        name: '',
-        address: '',
-        city: '',
-        country: 'Czech Republic',
-        type: 'outdoor',
-        sports: [],
-        facilities: [],
-        description: '',
-        accessInstructions: '',
-        phone: '',
-        email: '',
-        website: '',
-        price: 0,
-        currency: 'CZK'
-      })
+      setFormData(DEFAULT_FORM_DATA)
       setImages([])
       setOrientationPlan('')
       setLocation(null)
@@ -879,13 +871,17 @@ export const AddVenueModal: React.FC<AddVenueModalProps> = ({
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label
+                      htmlFor="venueHourlyPrice"
+                      className="block text-sm font-medium text-gray-700 mb-2"
+                    >
                       <Trans>Price per Hour</Trans>
                     </label>
                     <input
+                      id="venueHourlyPrice"
                       type="number"
-                      value={formData.price || ''}
-                      onChange={(e) => handleChange('price', e.target.value === '' ? 0 : parseFloat(e.target.value))}
+                      value={formData.price}
+                      onChange={(event) => handleChange('price', event.currentTarget.value)}
                       min="0"
                       step="0.5"
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"

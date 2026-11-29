@@ -1,14 +1,14 @@
 import { useState } from 'react'
-import { Trans } from '@lingui/react/macro'
 import { createFileRoute, notFound } from '@tanstack/react-router'
-import { Users } from 'lucide-react'
-import { ParticipantCapacityFields } from '~/components/events/ParticipantCapacityFields'
 import {
-  normalizeEventParticipantLimits,
-  type EventParticipantLimits
-} from '~/utils/eventParticipantLimits'
+  CreateEventForm,
+  type CreateEventFormData
+} from '~/components/events/CreateEventForm'
+import { AddVenueModal } from '~/components/venues/AddVenueModal'
+import type { Venue } from '~/types'
 
 export const Route = createFileRoute('/scenarios/participant-capacity')({
+  validateSearch: (search) => ({ venue: search.venue === true }),
   beforeLoad: () => {
     if (!import.meta.env.DEV) {
       throw notFound()
@@ -17,28 +17,80 @@ export const Route = createFileRoute('/scenarios/participant-capacity')({
   component: ParticipantCapacityScenario
 })
 
+const venue: Venue = {
+  id: 'letnany',
+  name: 'Sportovní areál Letňany',
+  address: 'Tupolevova 710',
+  city: 'Praha',
+  country: 'CZ',
+  lat: 50.126,
+  lng: 14.507,
+  type: 'outdoor',
+  sports: ['tennis'],
+  facilities: [],
+  photos: [],
+  price: 0,
+  currency: 'CZK',
+  createdBy: 'organizer',
+  isVerified: true,
+  createdAt: new Date('2026-10-01'),
+  updatedAt: new Date('2026-10-01')
+}
+const initialData: Partial<CreateEventFormData> = {
+  title: 'Tenis v Letňanech',
+  sport: 'tennis',
+  venueId: venue.id,
+  minParticipants: 2,
+  idealParticipants: 2,
+  maxParticipants: 2
+}
+const loadOptions = async () => ({
+  venues: [venue],
+  coreGroups: [{ id: 'regulars', name: 'Stálí hráči', userIds: ['player'] }]
+})
+const loadMapsApiKey = async () => ''
+
 function ParticipantCapacityScenario() {
-  const [participantLimits, setParticipantLimits] =
-    useState<EventParticipantLimits>(() =>
-      normalizeEventParticipantLimits({
-        minParticipants: 2,
-        idealParticipants: 8,
-        maxParticipants: 2
-      })
+  const { venue: showVenue } = Route.useSearch()
+  const [submitted, setSubmitted] = useState('')
+
+  if (showVenue) {
+    return (
+      <AddVenueModal
+        isOpen
+        loadMapsApiKey={loadMapsApiKey}
+        onClose={() => {}}
+        onSubmit={() => {}}
+      />
     )
+  }
 
   return (
-    <main className="min-h-[calc(100vh-4rem)] bg-gradient-to-br from-primary-600 to-secondary-600 px-4 py-8">
-      <section className="mx-auto max-w-4xl rounded-xl bg-white p-6 shadow-xl">
-        <h1 className="mb-4 flex items-center text-lg font-semibold text-gray-900">
-          <Users size={20} className="mr-2" />
-          <Trans>Participants</Trans>
-        </h1>
-        <ParticipantCapacityFields
-          value={participantLimits}
-          onChange={setParticipantLimits}
+    <main className="min-h-screen bg-gradient-to-br from-primary-600 to-secondary-600 py-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <output aria-label="Submitted event values">{submitted}</output>
+        <CreateEventForm
+          isEdit={false}
+          initialData={initialData}
+          loadOptions={loadOptions}
+          onCancel={() => {}}
+          onSubmit={({
+            maxParticipants,
+            minParticipants,
+            idealParticipants,
+            reservedParticipants,
+            coreGroupExclusiveHours,
+            price
+          }) => setSubmitted(JSON.stringify({
+            maxParticipants,
+            minParticipants,
+            idealParticipants,
+            reservedParticipants,
+            coreGroupExclusiveHours,
+            price
+          }))}
         />
-      </section>
+      </div>
     </main>
   )
 }

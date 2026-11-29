@@ -7,6 +7,8 @@ import {
 
 interface ParticipantCapacityFieldsProps {
   value: EventParticipantLimits
+  maxParticipantsInput: string
+  onMaxParticipantsInputChange: (value: string) => void
   onChange: (value: EventParticipantLimits) => void
 }
 
@@ -14,6 +16,8 @@ type ParticipantLimitField = keyof EventParticipantLimits
 
 export function ParticipantCapacityFields({
   value,
+  maxParticipantsInput,
+  onMaxParticipantsInputChange,
   onChange
 }: ParticipantCapacityFieldsProps) {
   const rangesDisabled = value.maxParticipants === MIN_EVENT_PLAYERS
@@ -43,13 +47,19 @@ export function ParticipantCapacityFields({
           id="maxParticipants"
           type="number"
           required
-          value={value.maxParticipants}
+          value={maxParticipantsInput}
           onChange={(event) =>
-            updateParticipantLimit(
-              'maxParticipants',
-              Number.parseInt(event.currentTarget.value, 10)
-            )
+            onMaxParticipantsInputChange(event.currentTarget.value)
           }
+          onBlur={({ currentTarget }) => {
+            const nextMaximum = currentTarget.valueAsNumber
+            if (
+              currentTarget.validity.valid &&
+              nextMaximum !== value.maxParticipants
+            ) {
+              updateParticipantLimit('maxParticipants', nextMaximum)
+            }
+          }}
           min={MIN_EVENT_PLAYERS}
           step="1"
           className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-transparent focus:ring-2 focus:ring-primary-500"

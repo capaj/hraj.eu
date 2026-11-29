@@ -140,6 +140,7 @@ export const VenueSelector: React.FC<VenueSelectorProps> = ({
             />
           </div>
           <Button
+            type="button"
             variant="outline"
             onClick={onAddVenue}
             className="flex-shrink-0"
@@ -186,6 +187,7 @@ export const VenueSelector: React.FC<VenueSelectorProps> = ({
                 )}
               </div>
               <button
+                type="button"
                 onClick={() => onVenueSelect('')}
                 className="text-gray-400 hover:text-gray-600 ml-4"
               >
@@ -315,6 +317,7 @@ export const VenueSelector: React.FC<VenueSelectorProps> = ({
           {venuesWithoutSelected.length > 3 && (
             <div className="text-center">
               <Button
+                type="button"
                 variant="outline"
                 onClick={() => setShowAllVenues(!showAllVenues)}
                 className="w-full sm:w-auto"
@@ -354,7 +357,7 @@ export const VenueSelector: React.FC<VenueSelectorProps> = ({
                   }
                 })()}
               </p>
-              <Button variant="primary" onClick={onAddVenue}>
+              <Button type="button" variant="primary" onClick={onAddVenue}>
                 <Plus size={16} className="mr-2" />
                 <Trans>Add the First Venue</Trans>
               </Button>

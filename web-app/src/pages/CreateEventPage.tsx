@@ -92,6 +92,7 @@ export const CreateEvent: React.FC = () => {
             ? Number(eventData.idealParticipants)
             : undefined,
           maxParticipants: Number(eventData.maxParticipants),
+          reservedParticipants: Number(eventData.reservedParticipants ?? 0),
           cancellationHours: Number(eventData.cancellationHours ?? 0),
           cancellationMinutes: Number(eventData.cancellationMinutes ?? 0),
           price: eventData.price,

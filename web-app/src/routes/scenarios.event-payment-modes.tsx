@@ -51,7 +51,6 @@ const initialData: Partial<CreateEventFormData> = {
   title: 'Čtvrteční fotbal v Letňanech',
   sport: 'football',
   venueId: venue.id,
-  date: '2026-11-05',
   startTime: '18:30',
   duration: 90,
   minParticipants: 8,
