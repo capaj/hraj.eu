@@ -24,13 +24,16 @@ interface EventCardProps {
   onJoin?: (eventId: string) => void;
   onView?: (eventId: string) => void;
   isJoining?: boolean;
+  isPastEvent?: boolean;
   currentUserId?: string;
 }
 
-export const EventCard: React.FC<EventCardProps> = ({ event, venues, onJoin, onView, isJoining = false, currentUserId }) => {
+export const EventCard: React.FC<EventCardProps> = ({
+  event, venues, onJoin, onView, isJoining = false,
+  isPastEvent = isPast(getEventDateTime(event)), currentUserId
+}) => {
   useLingui()
 
-  const isPastEvent = isPast(getEventDateTime(event));
   const isCancelled = event.status === 'cancelled';
   const dateLocale = i18n.locale === 'cs' ? cs : enUS;
 

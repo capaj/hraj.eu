@@ -17,6 +17,7 @@ import { Route as LeaderboardRouteImport } from './routes/leaderboard'
 import { Route as ManageCoreGroupsRouteImport } from './routes/manage-core-groups'
 import { Route as ManageVenuesRouteImport } from './routes/manage-venues'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as PastEventsRouteImport } from './routes/past-events'
 import { Route as PresskitRouteImport } from './routes/presskit'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
@@ -43,6 +44,7 @@ import { Route as ScenariosLocalizationRouteImport } from './routes/scenarios.lo
 import { Route as ScenariosOnboardingRouteImport } from './routes/scenarios.onboarding'
 import { Route as ScenariosOrganizerBlocksRouteImport } from './routes/scenarios.organizer-blocks'
 import { Route as ScenariosParticipantCapacityRouteImport } from './routes/scenarios.participant-capacity'
+import { Route as ScenariosPastEventsRouteImport } from './routes/scenarios.past-events'
 import { Route as ScenariosPendingPaymentsRouteImport } from './routes/scenarios.pending-payments'
 import { Route as ScenariosPhoneNumbersRouteImport } from './routes/scenarios.phone-numbers'
 import { Route as ScenariosPresskitRouteImport } from './routes/scenarios.presskit'
@@ -93,6 +95,11 @@ const ManageVenuesRoute = ManageVenuesRouteImport.update({
 const OnboardingRoute = OnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PastEventsRoute = PastEventsRouteImport.update({
+  id: '/past-events',
+  path: '/past-events',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PresskitRoute = PresskitRouteImport.update({
@@ -229,6 +236,11 @@ const ScenariosParticipantCapacityRoute =
     path: '/scenarios/participant-capacity',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ScenariosPastEventsRoute = ScenariosPastEventsRouteImport.update({
+  id: '/scenarios/past-events',
+  path: '/scenarios/past-events',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ScenariosPendingPaymentsRoute =
   ScenariosPendingPaymentsRouteImport.update({
     id: '/scenarios/pending-payments',
@@ -297,6 +309,7 @@ export interface FileRoutesByFullPath {
   '/manage-core-groups': typeof ManageCoreGroupsRoute
   '/manage-venues': typeof ManageVenuesRoute
   '/onboarding': typeof OnboardingRoute
+  '/past-events': typeof PastEventsRoute
   '/presskit': typeof PresskitRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
@@ -323,6 +336,7 @@ export interface FileRoutesByFullPath {
   '/scenarios/onboarding': typeof ScenariosOnboardingRoute
   '/scenarios/organizer-blocks': typeof ScenariosOrganizerBlocksRoute
   '/scenarios/participant-capacity': typeof ScenariosParticipantCapacityRoute
+  '/scenarios/past-events': typeof ScenariosPastEventsRoute
   '/scenarios/pending-payments': typeof ScenariosPendingPaymentsRoute
   '/scenarios/phone-numbers': typeof ScenariosPhoneNumbersRoute
   '/scenarios/presskit': typeof ScenariosPresskitRoute
@@ -344,6 +358,7 @@ export interface FileRoutesByTo {
   '/manage-core-groups': typeof ManageCoreGroupsRoute
   '/manage-venues': typeof ManageVenuesRoute
   '/onboarding': typeof OnboardingRoute
+  '/past-events': typeof PastEventsRoute
   '/presskit': typeof PresskitRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
@@ -370,6 +385,7 @@ export interface FileRoutesByTo {
   '/scenarios/onboarding': typeof ScenariosOnboardingRoute
   '/scenarios/organizer-blocks': typeof ScenariosOrganizerBlocksRoute
   '/scenarios/participant-capacity': typeof ScenariosParticipantCapacityRoute
+  '/scenarios/past-events': typeof ScenariosPastEventsRoute
   '/scenarios/pending-payments': typeof ScenariosPendingPaymentsRoute
   '/scenarios/phone-numbers': typeof ScenariosPhoneNumbersRoute
   '/scenarios/presskit': typeof ScenariosPresskitRoute
@@ -392,6 +408,7 @@ export interface FileRoutesById {
   '/manage-core-groups': typeof ManageCoreGroupsRoute
   '/manage-venues': typeof ManageVenuesRoute
   '/onboarding': typeof OnboardingRoute
+  '/past-events': typeof PastEventsRoute
   '/presskit': typeof PresskitRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
@@ -418,6 +435,7 @@ export interface FileRoutesById {
   '/scenarios/onboarding': typeof ScenariosOnboardingRoute
   '/scenarios/organizer-blocks': typeof ScenariosOrganizerBlocksRoute
   '/scenarios/participant-capacity': typeof ScenariosParticipantCapacityRoute
+  '/scenarios/past-events': typeof ScenariosPastEventsRoute
   '/scenarios/pending-payments': typeof ScenariosPendingPaymentsRoute
   '/scenarios/phone-numbers': typeof ScenariosPhoneNumbersRoute
   '/scenarios/presskit': typeof ScenariosPresskitRoute
@@ -441,6 +459,7 @@ export interface FileRouteTypes {
     | '/manage-core-groups'
     | '/manage-venues'
     | '/onboarding'
+    | '/past-events'
     | '/presskit'
     | '/privacy'
     | '/profile'
@@ -467,6 +486,7 @@ export interface FileRouteTypes {
     | '/scenarios/onboarding'
     | '/scenarios/organizer-blocks'
     | '/scenarios/participant-capacity'
+    | '/scenarios/past-events'
     | '/scenarios/pending-payments'
     | '/scenarios/phone-numbers'
     | '/scenarios/presskit'
@@ -488,6 +508,7 @@ export interface FileRouteTypes {
     | '/manage-core-groups'
     | '/manage-venues'
     | '/onboarding'
+    | '/past-events'
     | '/presskit'
     | '/privacy'
     | '/profile'
@@ -514,6 +535,7 @@ export interface FileRouteTypes {
     | '/scenarios/onboarding'
     | '/scenarios/organizer-blocks'
     | '/scenarios/participant-capacity'
+    | '/scenarios/past-events'
     | '/scenarios/pending-payments'
     | '/scenarios/phone-numbers'
     | '/scenarios/presskit'
@@ -535,6 +557,7 @@ export interface FileRouteTypes {
     | '/manage-core-groups'
     | '/manage-venues'
     | '/onboarding'
+    | '/past-events'
     | '/presskit'
     | '/privacy'
     | '/profile'
@@ -561,6 +584,7 @@ export interface FileRouteTypes {
     | '/scenarios/onboarding'
     | '/scenarios/organizer-blocks'
     | '/scenarios/participant-capacity'
+    | '/scenarios/past-events'
     | '/scenarios/pending-payments'
     | '/scenarios/phone-numbers'
     | '/scenarios/presskit'
@@ -583,6 +607,7 @@ export interface RootRouteChildren {
   ManageCoreGroupsRoute: typeof ManageCoreGroupsRoute
   ManageVenuesRoute: typeof ManageVenuesRoute
   OnboardingRoute: typeof OnboardingRoute
+  PastEventsRoute: typeof PastEventsRoute
   PresskitRoute: typeof PresskitRoute
   PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
@@ -609,6 +634,7 @@ export interface RootRouteChildren {
   ScenariosOnboardingRoute: typeof ScenariosOnboardingRoute
   ScenariosOrganizerBlocksRoute: typeof ScenariosOrganizerBlocksRoute
   ScenariosParticipantCapacityRoute: typeof ScenariosParticipantCapacityRoute
+  ScenariosPastEventsRoute: typeof ScenariosPastEventsRoute
   ScenariosPendingPaymentsRoute: typeof ScenariosPendingPaymentsRoute
   ScenariosPhoneNumbersRoute: typeof ScenariosPhoneNumbersRoute
   ScenariosPresskitRoute: typeof ScenariosPresskitRoute
@@ -678,6 +704,13 @@ declare module '@tanstack/react-router' {
       path: '/onboarding'
       fullPath: '/onboarding'
       preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/past-events': {
+      id: '/past-events'
+      path: '/past-events'
+      fullPath: '/past-events'
+      preLoaderRoute: typeof PastEventsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/presskit': {
@@ -862,6 +895,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ScenariosParticipantCapacityRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/scenarios/past-events': {
+      id: '/scenarios/past-events'
+      path: '/scenarios/past-events'
+      fullPath: '/scenarios/past-events'
+      preLoaderRoute: typeof ScenariosPastEventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/scenarios/pending-payments': {
       id: '/scenarios/pending-payments'
       path: '/scenarios/pending-payments'
@@ -951,6 +991,7 @@ const rootRouteChildren: RootRouteChildren = {
   ManageCoreGroupsRoute: ManageCoreGroupsRoute,
   ManageVenuesRoute: ManageVenuesRoute,
   OnboardingRoute: OnboardingRoute,
+  PastEventsRoute: PastEventsRoute,
   PresskitRoute: PresskitRoute,
   PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
@@ -977,6 +1018,7 @@ const rootRouteChildren: RootRouteChildren = {
   ScenariosOnboardingRoute: ScenariosOnboardingRoute,
   ScenariosOrganizerBlocksRoute: ScenariosOrganizerBlocksRoute,
   ScenariosParticipantCapacityRoute: ScenariosParticipantCapacityRoute,
+  ScenariosPastEventsRoute: ScenariosPastEventsRoute,
   ScenariosPendingPaymentsRoute: ScenariosPendingPaymentsRoute,
   ScenariosPhoneNumbersRoute: ScenariosPhoneNumbersRoute,
   ScenariosPresskitRoute: ScenariosPresskitRoute,
