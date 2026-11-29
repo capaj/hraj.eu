@@ -1,6 +1,7 @@
-import { coreGroupMemberT, eventStatuses, eventT, participantT } from '../../drizzle/schema'
-import { and, eq, inArray, isNull, lte, not, or, sql } from 'drizzle-orm'
+import { eventStatuses, eventT, participantT } from '../../drizzle/schema'
+import { and, asc, desc, eq, inArray, not, or, sql } from 'drizzle-orm'
 import { getEventGuestNames } from '../lib/eventGuests'
+import { eventsStartedBy, publicEventVisibility } from './eventListingQueries'
 import { eventsVisibleToUser } from './organizerBlockPolicy'
 
 export type GetEventsInput = {
@@ -12,32 +13,14 @@ export type GetEventsInput = {
 export async function getEventsHandler(
   db: any,
   data?: GetEventsInput,
-  viewerId?: string
+  viewerId?: string,
+  now = new Date()
 ): Promise<any[]> {
   const statuses = data?.statuses
 
   const eventDateTimeSql = sql`datetime(${eventT.date} || ' ' || ${eventT.startTime})`
 
-  const memberCoreGroupIds = viewerId
-    ? (
-        await db
-          .select({ coreGroupId: coreGroupMemberT.coreGroupId })
-          .from(coreGroupMemberT)
-          .where(eq(coreGroupMemberT.userId, viewerId))
-      ).map((membership: any) => membership.coreGroupId)
-    : []
-
-  const visibilityClause =
-    memberCoreGroupIds.length > 0
-      ? or(
-          isNull(eventT.coreGroupExclusiveUntil),
-          lte(eventT.coreGroupExclusiveUntil, new Date()),
-          inArray(eventT.coreGroupId, memberCoreGroupIds)
-        )
-      : or(
-          isNull(eventT.coreGroupExclusiveUntil),
-          lte(eventT.coreGroupExclusiveUntil, new Date())
-        )
+  const publicVisibility = await publicEventVisibility(db, now, viewerId)
 
   const baseWhereClause = and(
     eventsVisibleToUser(viewerId),
@@ -45,7 +28,7 @@ export async function getEventsHandler(
       ? inArray(eventT.status, statuses)
       : not(eq(eventT.status, 'cancelled')),
     or(
-      and(eq(eventT.isPublic, true), visibilityClause),
+      publicVisibility,
       data?.includeOwnPrivateEvents && viewerId
         ? or(
             eq(eventT.organizerId, viewerId),
@@ -56,6 +39,7 @@ export async function getEventsHandler(
   )
 
   const pastEventsLimit = data?.pastEventsLimit
+  const started = eventsStartedBy(now)
 
   const eventsFromDb =
     pastEventsLimit && pastEventsLimit > 0
@@ -63,28 +47,33 @@ export async function getEventsHandler(
           .select()
           .from(eventT)
           .where(
-            and(
-              baseWhereClause,
-              or(
-                sql`${eventDateTimeSql} >= datetime('now')`,
-                inArray(
-                  eventT.id,
-                  db
-                    .select({ id: eventT.id })
-                    .from(eventT)
-                    .where(and(baseWhereClause, sql`${eventDateTimeSql} < datetime('now')`))
-                    .orderBy(sql`${eventDateTimeSql} DESC`)
-                    .limit(pastEventsLimit)
-                )
+            or(
+              inArray(
+                eventT.id,
+                db
+                  .select({ id: eventT.id })
+                  .from(eventT)
+                  .where(and(baseWhereClause, not(started)))
+                  .orderBy(asc(eventT.date), asc(eventT.startTime), asc(eventT.id))
+                  .limit(50)
+              ),
+              inArray(
+                eventT.id,
+                db
+                  .select({ id: eventT.id })
+                  .from(eventT)
+                  .where(and(baseWhereClause, started))
+                  .orderBy(desc(eventT.date), desc(eventT.startTime), desc(eventT.id))
+                  .limit(pastEventsLimit)
               )
             )
           )
           .orderBy(
-            sql`CASE WHEN ${eventDateTimeSql} < datetime('now') THEN 1 ELSE 0 END`,
-            sql`CASE WHEN ${eventDateTimeSql} >= datetime('now') THEN ${eventDateTimeSql} END ASC`,
-            sql`CASE WHEN ${eventDateTimeSql} < datetime('now') THEN ${eventDateTimeSql} END DESC`
+            sql`CASE WHEN ${started} THEN 1 ELSE 0 END`,
+            sql`CASE WHEN NOT ${started} THEN ${eventDateTimeSql} END ASC`,
+            sql`CASE WHEN ${started} THEN ${eventDateTimeSql} END DESC`,
+            desc(eventT.id)
           )
-          .limit(50 + pastEventsLimit)
       : await db
           .select()
           .from(eventT)

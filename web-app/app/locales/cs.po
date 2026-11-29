@@ -15,13 +15,13 @@ msgstr ""
 
 #. placeholder {0}: event.reservedParticipants
 #: src/components/events/EditableEventCard.tsx:221
-#: src/components/events/EventCard.tsx:153
+#: src/components/events/EventCard.tsx:156
 msgid "(+{0} reserved)"
 msgstr "(+{0} rezervováno)"
 
 #. placeholder {0}: event.idealParticipants
 #: src/components/events/EditableEventCard.tsx:225
-#: src/components/events/EventCard.tsx:158
+#: src/components/events/EventCard.tsx:161
 msgid "(ideal: {0})"
 msgstr "(ideálně: {0})"
 
@@ -29,12 +29,12 @@ msgstr "(ideálně: {0})"
 msgid "(Optional)"
 msgstr "(nepovinné)"
 
-#: src/pages/DiscoverPage.tsx:306
+#: src/pages/DiscoverPage.tsx:301
 msgid "(sorted by {label})"
 msgstr "(seřazeno podle {label})"
 
 #. placeholder {0}: event.minParticipants - confirmedHeadcount
-#: src/components/events/EventCard.tsx:54
+#: src/components/events/EventCard.tsx:57
 msgid "{0, plural, one {Need # more to confirm} other {Need # more to confirm}}"
 msgstr "{0, plural, one {Chybí # do potvrzení} few {Chybí # do potvrzení} other {Chybí # do potvrzení}}"
 
@@ -91,7 +91,7 @@ msgid "{0} sports selected — you're ready to go."
 msgstr "Počet vybraných sportů: {0} — můžete začít."
 
 #. placeholder {0}: event.idealParticipants! - confirmedHeadcount
-#: src/components/events/EventCard.tsx:71
+#: src/components/events/EventCard.tsx:74
 msgid "{0} to ideal"
 msgstr "Do ideálu chybí {0}"
 
@@ -109,7 +109,7 @@ msgid "{cancellationTimeInline} before the event starts"
 msgstr "{cancellationTimeInline} před začátkem události"
 
 #. placeholder {0}: event.maxParticipants
-#: src/components/events/EventCard.tsx:149
+#: src/components/events/EventCard.tsx:152
 msgid "{confirmedHeadcount}/{0} players"
 msgstr "{confirmedHeadcount}/{0} hráčů"
 
@@ -121,7 +121,7 @@ msgstr "{count} událost{count, plural, one {} few {i} other {í}} ({sportName})
 msgid "{count} {sportName} events organized"
 msgstr "{count} událost{count, plural, one {} few {i} other {í}} ({sportName}) – zorganizováno"
 
-#: src/pages/DiscoverPage.tsx:269
+#: src/pages/DiscoverPage.tsx:264
 msgid "{count} event{count, plural, one {} other {s}} found"
 msgstr "Nalezeno {count} událost{count, plural, one {} few {i} other {í}}"
 
@@ -141,7 +141,7 @@ msgstr "{count} bod{count, plural, one {} few {y} other {ů}} v {sportName} tent
 msgid "{count} points this month"
 msgstr "{count} bod{count, plural, one {} few {y} other {ů}} tento měsíc"
 
-#: src/pages/DiscoverPage.tsx:320
+#: src/pages/DiscoverPage.tsx:315
 msgid "{count} spots"
 msgstr "{count} míst"
 
@@ -149,7 +149,7 @@ msgstr "{count} míst"
 msgid "{dayOffset, plural, one {# day} other {# days}}"
 msgstr "{dayOffset, plural, one {# den} few {# dny} other {# dní}}"
 
-#: src/components/events/EventCard.tsx:119
+#: src/components/events/EventCard.tsx:122
 msgid "{daysLeft, plural, one {in # day} few {in # days} many {in # days} other {in # days}}"
 msgstr "{daysLeft, plural, one {za # den} few {za # dny} many {za # dní} other {za # dní}}"
 
@@ -222,7 +222,7 @@ msgstr "Hra – {sportName}"
 msgid "{sportName} Players"
 msgstr "Hráči {sportName}"
 
-#: src/components/events/EventCard.tsx:64
+#: src/components/events/EventCard.tsx:67
 msgid "{spotsLeft, plural, one {# spot left} other {# spots left}}"
 msgstr "{spotsLeft, plural, one {# volné místo} few {# volná místa} other {# volných míst}}"
 
@@ -562,6 +562,7 @@ msgstr "Vše vybráno"
 msgid "All skill levels welcome"
 msgstr "Všechny úrovně dovedností vítány"
 
+#: src/pages/PastEventsPage.tsx:176
 #: src/pages/VenuesPage.tsx:247
 msgid "All sports"
 msgstr "Všechny sporty"
@@ -571,6 +572,7 @@ msgstr "Všechny sporty"
 msgid "All Sports"
 msgstr "Všechny sporty"
 
+#: src/pages/PastEventsPage.tsx:184
 #: src/pages/VenueDetailsPage.tsx:124
 #: src/pages/VenuesPage.tsx:265
 msgid "All venues"
@@ -595,6 +597,10 @@ msgstr "Případní další hráči budou zapsáni na čekací listinu"
 #: src/pages/UserProfilePage.tsx:917
 msgid "Any organized events will be transferred or cancelled"
 msgstr "Vámi pořádané události budou převedeny nebo zrušeny"
+
+#: src/pages/PastEventsPage.tsx:199
+msgid "Apply filters"
+msgstr "Použít filtry"
 
 #: src/pages/EventDetailsPage.tsx:1665
 msgid "Approx. {price} {currency} / hour"
@@ -674,8 +680,8 @@ msgstr "Automatická kontrola plateb je pozastavená. Pro obnovení znovu propoj
 msgid "Available Facilities"
 msgstr "Dostupné vybavení"
 
-#: src/pages/DiscoverPage.tsx:205
-#: src/pages/DiscoverPage.tsx:289
+#: src/pages/DiscoverPage.tsx:200
+#: src/pages/DiscoverPage.tsx:284
 msgid "Available Spots"
 msgstr "Volná místa"
 
@@ -824,6 +830,10 @@ msgstr "Procházet všechny hry"
 #: src/pages/PublicProfilePage.tsx:125
 msgid "Browse Events"
 msgstr "Procházet události"
+
+#: src/routes/past-events.tsx:27
+msgid "Browse past games by sport, venue, and date."
+msgstr "Procházejte minulé hry podle sportu, místa konání a data."
 
 #: src/routes/venues.tsx:13
 msgid "Browse sports venues on a map and subscribe to email alerts when new amateur team sports events are created at your favorite places."
@@ -1064,6 +1074,10 @@ msgstr "Město, země"
 #: src/components/events/EventFilters.tsx:105
 msgid "Clear"
 msgstr "Vymazat"
+
+#: src/pages/PastEventsPage.tsx:202
+msgid "Clear filters"
+msgstr "Vymazat filtry"
 
 #: src/components/events/EventPaymentsPanel.tsx:335
 msgid "Clear payment"
@@ -1360,7 +1374,7 @@ msgstr "Vytvářejte a upravujte opakovaně používané skupiny pro časný př
 #: src/components/events/CreateEventForm.tsx:1293
 #: src/components/layout/Header.tsx:117
 #: src/components/layout/Header.tsx:193
-#: src/pages/DiscoverPage.tsx:406
+#: src/pages/DiscoverPage.tsx:371
 #: src/pages/HomePage.tsx:129
 msgid "Create Event"
 msgstr "Vytvořit událost"
@@ -1467,9 +1481,9 @@ msgid "Date *"
 msgstr "Datum *"
 
 #: src/components/events/CreateEventForm.tsx:786
-#: src/pages/DiscoverPage.tsx:201
-#: src/pages/DiscoverPage.tsx:207
-#: src/pages/DiscoverPage.tsx:283
+#: src/pages/DiscoverPage.tsx:196
+#: src/pages/DiscoverPage.tsx:202
+#: src/pages/DiscoverPage.tsx:278
 #: src/pages/EventDetailsPage.tsx:1097
 #: src/routes/scenarios.phone-numbers.tsx:275
 msgid "Date & Time"
@@ -1549,8 +1563,8 @@ msgstr "Zavřít oznámení"
 msgid "Disputes between users or event-related conflicts"
 msgstr "Spory mezi uživateli nebo konflikty související s událostmi"
 
-#: src/pages/DiscoverPage.tsx:203
-#: src/pages/DiscoverPage.tsx:286
+#: src/pages/DiscoverPage.tsx:198
+#: src/pages/DiscoverPage.tsx:281
 msgid "Distance"
 msgstr "Vzdálenost"
 
@@ -1843,6 +1857,7 @@ msgstr "E-maily k událostem vypnuty"
 msgid "Event emails enabled"
 msgstr "E-maily k událostem zapnuty"
 
+#: src/pages/PastEventsPage.tsx:117
 #: src/pages/VenueDetailsPage.tsx:385
 msgid "Event history pages"
 msgstr "Stránky historie událostí"
@@ -2008,7 +2023,7 @@ msgid "Failed to get user info"
 msgstr "Údaje o uživateli se nepodařilo načíst"
 
 #: src/components/events/JoinActionCard.tsx:213
-#: src/pages/DiscoverPage.tsx:187
+#: src/pages/DiscoverPage.tsx:182
 #: src/pages/HomePage.tsx:98
 #: src/pages/SeoLandingPage.tsx:59
 msgid "Failed to join the event. Please try again."
@@ -2142,6 +2157,7 @@ msgid "Filter by Sport"
 msgstr "Filtrovat podle sportu"
 
 #: src/components/events/EventFilters.tsx:49
+#: src/pages/PastEventsPage.tsx:170
 msgid "Filters"
 msgstr "Filtry"
 
@@ -2158,7 +2174,7 @@ msgstr "Najděte amatérské sportovní hry v {0}"
 msgid "Find amateur team sports games in {city}. Join local players, discover upcoming football, volleyball, basketball, futsal, and other games, and meet people who want to play."
 msgstr "Najděte amatérské týmové hry ve městě {city}. Přidejte se k místním hráčům, objevte nadcházející fotbalové, volejbalové, basketbalové, futsalové a další hry a poznejte lidi, kteří si chtějí zahrát."
 
-#: src/routes/index.tsx:11
+#: src/routes/index.tsx:12
 msgid "Find amateur team sports games near you | {SITE_NAME}"
 msgstr "Najděte amatérské týmové hry ve svém okolí | {SITE_NAME}"
 
@@ -2266,6 +2282,10 @@ msgstr "Podvodné nebo nezákonné jednání"
 #: src/pages/PresskitPage.tsx:139
 msgid "Fresh air, green courts, and a spark of energy."
 msgstr "Čerstvý vzduch, zelená hřiště a jiskra energie."
+
+#: src/pages/PastEventsPage.tsx:190
+msgid "From date"
+msgstr "Datum od"
 
 #: src/components/layout/Header.tsx:351
 msgid "from User"
@@ -2678,13 +2698,13 @@ msgid "Join and pay"
 msgstr "Přidat se a zaplatit"
 
 #: src/components/events/EditableEventCard.tsx:242
-#: src/components/events/EventCard.tsx:84
+#: src/components/events/EventCard.tsx:87
 #: src/components/events/JoinActionCard.tsx:115
 #: src/components/map/EventMap.tsx:285
 msgid "Join Game"
 msgstr "Připojit se ke hře"
 
-#: src/routes/index.tsx:12
+#: src/routes/index.tsx:13
 msgid "Join local amateur players for football, futsal, volleyball, basketball, and other team sports. Find open games, meet new people, and play more often."
 msgstr "Přidejte se k místním amatérským hráčům fotbalu, futsalu, volejbalu, basketbalu a dalších týmových sportů. Najděte hry s volnými místy, poznejte nové lidi a hrajte častěji."
 
@@ -2697,7 +2717,7 @@ msgstr "Přidejte se k místním amatérským hráčům, objevujte týmové spor
 msgid "Join the vibrant community of sports enthusiasts across Europe. Organize games, discover events, and make new friends through team sports."
 msgstr "Připojte se k živé komunitě sportovních nadšenců v celé Evropě. Organizujte hry, objevujte události a navazujte nová přátelství prostřednictvím týmových sportů."
 
-#: src/components/events/EventCard.tsx:85
+#: src/components/events/EventCard.tsx:88
 #: src/components/events/JoinActionCard.tsx:111
 #: src/components/map/EventMap.tsx:285
 msgid "Join Waitlist"
@@ -2716,7 +2736,7 @@ msgstr "Připojil se"
 msgid "Joined {timeAgo}"
 msgstr "Připojil se {timeAgo}"
 
-#: src/components/events/EventCard.tsx:83
+#: src/components/events/EventCard.tsx:86
 msgid "Joining..."
 msgstr "Přihlašuji…"
 
@@ -2894,9 +2914,10 @@ msgid "Location data when you use location-based features"
 msgstr "Údaje o poloze při používání funkcí založených na poloze"
 
 #: src/components/events/EditableEventCard.tsx:215
-#: src/components/events/EventCard.tsx:142
+#: src/components/events/EventCard.tsx:145
 #: src/pages/EventDetailsPage.tsx:531
 #: src/pages/EventDetailsPage.tsx:1141
+#: src/pages/PastEventsPage.tsx:105
 #: src/routes/api/og/event/$eventId.tsx:126
 msgid "Location TBD"
 msgstr "Místo bude upřesněno"
@@ -3182,10 +3203,12 @@ msgstr "Nové místo"
 msgid "New venue: {newVenue}"
 msgstr "Nové místo: {newVenue}"
 
+#: src/pages/PastEventsPage.tsx:66
 #: src/pages/PublicProfilePage.tsx:200
 msgid "Newest First"
 msgstr "Nejnovější nejdříve"
 
+#: src/pages/PastEventsPage.tsx:132
 #: src/pages/VenueDetailsPage.tsx:399
 msgid "Next"
 msgstr "Další"
@@ -3210,7 +3233,7 @@ msgstr "Popis není k dispozici."
 msgid "No email will be sent. The comment will still be visible in the event discussion."
 msgstr "Žádný e-mail nebude odeslán. Komentář bude stále viditelný v diskuzi k události."
 
-#: src/pages/DiscoverPage.tsx:400
+#: src/pages/DiscoverPage.tsx:365
 msgid "No events found"
 msgstr "Žádné události nenalezeny"
 
@@ -3242,6 +3265,11 @@ msgstr "Zatím žádná oznámení"
 msgid "No past events"
 msgstr "Žádné minulé události"
 
+#: src/pages/PastEventsPage.tsx:75
+msgid "No past events match these filters."
+msgstr "Zadaným filtrům neodpovídají žádné minulé události."
+
+#: src/pages/PastEventsPage.tsx:76
 #: src/pages/VenueDetailsPage.tsx:346
 msgid "No past events to show."
 msgstr "Zatím žádné minulé události."
@@ -3284,7 +3312,7 @@ msgstr "Žádné skluzy, přineste si světlý i tmavý dres, hlašte si vlastn�
 msgid "No upcoming events"
 msgstr "Žádné nadcházející události"
 
-#: src/pages/DiscoverPage.tsx:355
+#: src/pages/DiscoverPage.tsx:351
 msgid "No upcoming events found."
 msgstr "Nenalezeny žádné nadcházející události."
 
@@ -3382,6 +3410,7 @@ msgstr "Náhled pro sdílení"
 msgid "Older bank history was unavailable. Review payments older than 90 days manually."
 msgstr "Starší bankovní historie nebyla dostupná. Platby starší než 90 dní zkontrolujte ručně."
 
+#: src/pages/PastEventsPage.tsx:67
 #: src/pages/PublicProfilePage.tsx:205
 msgid "Oldest First"
 msgstr "Nejstarší nejdříve"
@@ -3390,7 +3419,7 @@ msgstr "Nejstarší nejdříve"
 msgid "on {when}"
 msgstr "termín: {when}"
 
-#: src/components/events/EventCard.tsx:82
+#: src/components/events/EventCard.tsx:85
 msgid "On Waitlist"
 msgstr "Na čekací listině"
 
@@ -3515,6 +3544,10 @@ msgstr "Zataženo s mraky"
 msgid "Page {0} of {pages}"
 msgstr "Strana {0} z {pages}"
 
+#: src/pages/PastEventsPage.tsx:127
+msgid "Page {page} of {pages}"
+msgstr "Strana {page} z {pages}"
+
 #: src/components/ui/NotFound.tsx:8
 msgid "Page Not Found"
 msgstr "Stránka nenalezena"
@@ -3577,12 +3610,15 @@ msgstr "Hesla se neshodují"
 msgid "Past events"
 msgstr "Minulé události"
 
-#: src/pages/DiscoverPage.tsx:367
+#: src/components/events/RecentPastEvents.tsx:26
+#: src/pages/PastEventsPage.tsx:38
+#: src/pages/PastEventsPage.tsx:49
 #: src/pages/PublicProfilePage.tsx:183
+#: src/routes/past-events.tsx:26
 msgid "Past Events"
 msgstr "Minulé události"
 
-#: src/components/events/EventCard.tsx:190
+#: src/components/events/EventCard.tsx:193
 #: src/components/map/EventMap.tsx:282
 msgid "Pay to confirm attendance"
 msgstr "Zaplatit a potvrdit účast"
@@ -3686,7 +3722,7 @@ msgid "per hour"
 msgstr "za hodinu"
 
 #: src/components/events/EditableEventCard.tsx:231
-#: src/components/events/EventCard.tsx:172
+#: src/components/events/EventCard.tsx:175
 #: src/components/map/EventMap.tsx:327
 msgid "per person"
 msgstr "za osobu"
@@ -3985,6 +4021,7 @@ msgstr "Materiály pro média a podklady značky | {SITE_NAME}"
 msgid "Preview"
 msgstr "Náhled"
 
+#: src/pages/PastEventsPage.tsx:122
 #: src/pages/VenueDetailsPage.tsx:389
 msgid "Previous"
 msgstr "Předchozí"
@@ -4599,6 +4636,10 @@ msgstr "Zobrazeno {0} z {1} uživatelů"
 msgid "Showing {0} of {1} venues"
 msgstr "Zobrazeno {0} z {1} sportovišť"
 
+#: src/pages/PastEventsPage.tsx:53
+msgid "Showing {first}–{last} of {total} events"
+msgstr "Zobrazeno {first}–{last} z {total} událostí"
+
 #: src/components/events/CreateEventForm.tsx:640
 msgid "Showing venues that support"
 msgstr "Zobrazuji místa, která podporují"
@@ -4697,7 +4738,8 @@ msgstr "Účet této služby už je propojen"
 msgid "Something went wrong"
 msgstr "Něco se nepodařilo"
 
-#: src/pages/DiscoverPage.tsx:275
+#: src/pages/DiscoverPage.tsx:270
+#: src/pages/PastEventsPage.tsx:57
 msgid "Sort by:"
 msgstr "Seřadit podle:"
 
@@ -4710,6 +4752,7 @@ msgid "Spam, fraud, or misleading information"
 msgstr "Spam, podvody nebo zavádějící informace"
 
 #: src/components/events/EventFilters.tsx:61
+#: src/pages/PastEventsPage.tsx:174
 msgid "Sport"
 msgstr "Sport"
 
@@ -4948,6 +4991,10 @@ msgstr "Tento token už používá jiný uživatel."
 msgid "This venue already has an event at that time."
 msgstr "Na tomto místě už v daném čase probíhá jiná událost."
 
+#: src/pages/PastEventsPage.tsx:194
+msgid "Through date"
+msgstr "Datum do"
+
 #: src/components/weather/WeatherWidget.tsx:102
 msgid "Thunderstorm expected"
 msgstr "Očekává se bouřka"
@@ -4960,7 +5007,7 @@ msgstr "Tip: Zvyšte max. počet hráčů pro rozšíření posuvníků."
 msgid "Tips for {sport}"
 msgstr "Tipy pro {sport}"
 
-#: src/components/events/EventCard.tsx:130
+#: src/components/events/EventCard.tsx:133
 msgid "today"
 msgstr "dnes"
 
@@ -4996,7 +5043,7 @@ msgstr "Chovejte se ke všem členům komunity s respektem a zdvořilostí"
 msgid "Trust this device"
 msgstr "Důvěřovat tomuto zařízení"
 
-#: src/pages/DiscoverPage.tsx:403
+#: src/pages/DiscoverPage.tsx:368
 msgid "Try adjusting your filters or create a new event."
 msgstr "Zkuste upravit filtry nebo vytvořte novou událost."
 
@@ -5023,6 +5070,10 @@ msgstr "Pro potvrzení smazání účtu napište „DELETE“"
 #: src/components/venues/AddVenueModal.tsx:877
 msgid "Typical hourly rates for this venue"
 msgstr "Typické hodinové sazby pro toto místo"
+
+#: src/pages/PastEventsPage.tsx:185
+msgid "Unavailable venue"
+msgstr "Nedostupné sportoviště"
 
 #: src/pages/AdminEventBansPage.tsx:336
 msgid "Unban"
@@ -5062,7 +5113,8 @@ msgstr "Až {count} jmen"
 msgid "Upcoming"
 msgstr "Nadcházející"
 
-#: src/pages/DiscoverPage.tsx:304
+#: src/pages/DiscoverPage.tsx:299
+#: src/pages/PastEventsPage.tsx:36
 #: src/pages/PublicProfilePage.tsx:90
 #: src/routes/scenarios.localization.tsx:113
 #: src/routes/scenarios.localization.tsx:126
@@ -5233,6 +5285,7 @@ msgid "Variable symbol:"
 msgstr "Variabilní symbol:"
 
 #: src/pages/EventDetailsPage.tsx:1584
+#: src/pages/PastEventsPage.tsx:182
 msgid "Venue"
 msgstr "Místo konání"
 
@@ -5321,6 +5374,10 @@ msgstr "Ověření e-mailové adresy"
 msgid "View all notifications"
 msgstr "Zobrazit všechna oznámení"
 
+#: src/components/events/RecentPastEvents.tsx:32
+msgid "View all past events"
+msgstr "Zobrazit všechny minulé události"
+
 #: src/pages/LeaderboardPage.tsx:630
 msgid "View All Sports"
 msgstr "Zobrazit všechny sporty"
@@ -5330,7 +5387,7 @@ msgid "View and edit venues you can manage"
 msgstr "Zobrazit a upravovat místa, která můžete spravovat"
 
 #: src/components/events/EditableEventCard.tsx:238
-#: src/components/events/EventCard.tsx:218
+#: src/components/events/EventCard.tsx:221
 msgid "View Details"
 msgstr "Zobrazit detail"
 
@@ -5369,12 +5426,12 @@ msgstr "Volejbal"
 msgid "Waiting for payment"
 msgstr "Čeká na platbu"
 
-#: src/components/events/EventCard.tsx:179
+#: src/components/events/EventCard.tsx:182
 #: src/components/events/JoinActionCard.tsx:89
 msgid "Waiting for payment — your place is held"
 msgstr "Čekáme na platbu — místo máte rezervované"
 
-#: src/components/events/EventCard.tsx:65
+#: src/components/events/EventCard.tsx:68
 #: src/components/map/EventMap.tsx:337
 #: src/pages/EventDetailsPage.tsx:1436
 msgid "Waitlist"
@@ -5561,7 +5618,7 @@ msgstr "Vy"
 msgid "You are already registered as another player's guest"
 msgstr "Už jste přihlášeni jako host jiného hráče"
 
-#: src/components/events/EventCard.tsx:81
+#: src/components/events/EventCard.tsx:84
 #: src/components/events/JoinActionCard.tsx:409
 #: src/components/map/EventMap.tsx:275
 #: src/routes/scenarios.phone-numbers.tsx:365
@@ -5812,7 +5869,7 @@ msgstr "Budete odebráni ze všech událostí a čekacích listin"
 msgid "You will receive emails about new events at this venue."
 msgstr "Budete dostávat e-maily o nových událostech na tomto sportovišti."
 
-#: src/components/events/EventCard.tsx:80
+#: src/components/events/EventCard.tsx:83
 msgid "You would like to participate"
 msgstr "Máte zájem o účast"
 

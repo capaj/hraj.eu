@@ -1,14 +1,14 @@
 import { getLocalizedErrorMessage } from '~/lib/errorMessages'
 import { useLingui } from '@lingui/react'
 import React, { useState, useMemo, useRef } from 'react'
-import { isPast, isFuture } from 'date-fns'
-import { getEventDateTime } from '../utils/eventDateTime'
+import { getEventClock } from '../utils/eventDateTime'
 import { useLoaderData, useNavigate } from '@tanstack/react-router'
 import { EventCard } from '../components/events/EventCard'
 import { EventFilters } from '../components/events/EventFilters'
+import { RecentPastEvents } from '../components/events/RecentPastEvents'
 import { EventMap, EventMapRef } from '../components/map/EventMap'
 import { Button } from '../components/ui/Button'
-import { List, ArrowUpDown, History, Flame } from 'lucide-react'
+import { List, ArrowUpDown, Flame } from 'lucide-react'
 import { Event } from '../types'
 import { msg } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
@@ -19,7 +19,6 @@ import { applyEventParticipantsUpdate, getAvailablePublicSpots } from '../utils/
 import { toast } from 'sonner'
 
 type SortOption = 'date' | 'distance' | 'spots'
-const MAX_PAST_EVENTS = 12
 
 export const DiscoverPage: React.FC = () => {
   useLingui()
@@ -141,22 +140,18 @@ export const DiscoverPage: React.FC = () => {
     return sorted
   }, [events, selectedSports, selectedSkillLevel, sortBy, userLocation])
 
-  const upcomingEvents = useMemo(
-    () => filteredAndSortedEvents.filter(e => isFuture(getEventDateTime(e))),
-    [filteredAndSortedEvents]
-  )
-
-  const pastEvents = useMemo(
-    () =>
-      filteredAndSortedEvents
-        .filter(e => isPast(getEventDateTime(e)))
-        .sort(
-          (a, b) =>
-            getEventDateTime(b).getTime() - getEventDateTime(a).getTime()
-        )
-        .slice(0, MAX_PAST_EVENTS),
-    [filteredAndSortedEvents]
-  )
+  const { upcomingEvents, pastEvents } = useMemo(() => {
+    const { date, time } = getEventClock()
+    const upcomingEvents: Event[] = []
+    const pastEvents: Event[] = []
+    for (const event of filteredAndSortedEvents) {
+      const eventDate = event.date.toISOString().slice(0, 10)
+      const hasStarted = eventDate < date || (eventDate === date && event.startTime <= time)
+      if (hasStarted) pastEvents.push(event)
+      else upcomingEvents.push(event)
+    }
+    return { upcomingEvents, pastEvents }
+  }, [filteredAndSortedEvents])
 
   const handleEventSelect = (_event: Event) => {
     // No-op: Map selection is now handled via popups
@@ -343,6 +338,7 @@ export const DiscoverPage: React.FC = () => {
                         onJoin={handleJoinEvent}
                         onView={onViewEvent}
                         isJoining={joiningEventId === event.id}
+                        isPastEvent={false}
                         currentUserId={session.data?.user?.id}
                       />
                     </div>
@@ -358,38 +354,7 @@ export const DiscoverPage: React.FC = () => {
             )}
           </div>
 
-          {/* Past Events */}
-          {pastEvents.length > 0 && (
-            <div>
-              <div className="flex items-center mb-6">
-                <History size={20} className="text-white/80 mr-2" />
-                <h2 className="text-xl font-semibold text-white/80">
-                  <Trans>Past Events</Trans>
-                </h2>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {pastEvents.map((event) => {
-                  return (
-                    <div
-                      key={event.id}
-                      id={`event-${event.id}`}
-                      className="transition-all duration-300 relative"
-                    >
-                      <EventCard
-                        event={event}
-                        venues={venues}
-                        onJoin={handleJoinEvent}
-                        onView={onViewEvent}
-                        isJoining={joiningEventId === event.id}
-                        currentUserId={session.data?.user?.id}
-                      />
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
-          )}
+          <RecentPastEvents events={pastEvents} venues={venues} onView={onViewEvent} />
 
           {filteredAndSortedEvents.length === 0 && (
             <div className="text-center py-12">

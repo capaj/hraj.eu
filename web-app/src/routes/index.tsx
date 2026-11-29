@@ -7,6 +7,7 @@ import { getVenues } from '~/server-functions/getVenues'
 import { getUserById } from '~/server-functions/getUserById'
 import { authClient } from '~/lib/auth-client'
 import { buildSeoMeta, canonicalLink, SITE_NAME, SITE_URL } from '~/lib/seo'
+import { RECENT_PAST_EVENTS_LIMIT } from '~/lib/pastEvents'
 
 const titleMessage = msg`Find amateur team sports games near you | ${SITE_NAME}`
 const descriptionMessage = msg`Join local amateur players for football, futsal, volleyball, basketball, and other team sports. Find open games, meet new people, and play more often.`
@@ -16,7 +17,7 @@ export const Route = createFileRoute('/')({
     // Load upcoming events plus only recent past events for landing page
     const session = await authClient.getSession()
     const [events, venues] = await Promise.all([
-      getEvents({ data: { pastEventsLimit: 12 } }),
+      getEvents({ data: { pastEventsLimit: RECENT_PAST_EVENTS_LIMIT } }),
       getVenues()
     ])
 
