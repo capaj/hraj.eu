@@ -43,12 +43,6 @@ msgstr "{0, plural, one {Chybí # do potvrzení} few {Chybí # do potvrzení} ot
 msgid "{0, plural, one {Used in # country} few {Used in # countries} many {Used in # countries} other {Used in # countries}}"
 msgstr "{0, plural, one {Používá se v # zemi} few {Používá se v # zemích} many {Používá se v # zemích} other {Používá se v # zemích}}"
 
-#. placeholder {0}: selectedVenue.rating
-#. placeholder {1}: selectedVenue.totalRatings
-#: src/components/venues/VenueSelector.tsx:184
-msgid "{0} ({1} reviews)"
-msgstr "{0} ({1, plural, one {# hodnocení} few {# hodnocení} other {# hodnocení}})"
-
 #. placeholder {0}: cities.length
 #: src/pages/VenuesPage.tsx:168
 msgid "{0} cities"
@@ -71,7 +65,7 @@ msgid "{0} km/h"
 msgstr "{0} km/h"
 
 #. placeholder {0}: formData.duration
-#: src/components/events/CreateEventForm.tsx:824
+#: src/components/events/CreateEventForm.tsx:773
 msgid "{0} min"
 msgstr "{0} min"
 
@@ -103,10 +97,6 @@ msgstr "{0} sportovišť"
 #: src/pages/AdminEventBansPage.tsx:196
 msgid "{activeBanCount} active bans"
 msgstr "{activeBanCount} aktivních zákazů"
-
-#: src/components/events/CreateEventForm.tsx:950
-msgid "{cancellationTimeInline} before the event starts"
-msgstr "{cancellationTimeInline} před začátkem události"
 
 #. placeholder {0}: event.maxParticipants
 #: src/components/events/EventCard.tsx:152
@@ -145,7 +135,7 @@ msgstr "{count} bod{count, plural, one {} few {y} other {ů}} tento měsíc"
 msgid "{count} spots"
 msgstr "{count} míst"
 
-#: src/components/events/CreateEventForm.tsx:490
+#: src/components/events/CreateEventForm.tsx:558
 msgid "{dayOffset, plural, one {# day} other {# days}}"
 msgstr "{dayOffset, plural, one {# den} few {# dny} other {# dní}}"
 
@@ -153,8 +143,8 @@ msgstr "{dayOffset, plural, one {# den} few {# dny} other {# dní}}"
 msgid "{daysLeft, plural, one {in # day} few {in # days} many {in # days} other {in # days}}"
 msgstr "{daysLeft, plural, one {za # den} few {za # dny} many {za # dní} other {za # dní}}"
 
-#: src/components/events/CreateEventForm.tsx:433
-#: src/components/events/CreateEventForm.tsx:440
+#: src/components/events/CreateEventForm.tsx:501
+#: src/components/events/CreateEventForm.tsx:508
 msgid "{hours, plural, one {# hour} other {# hours}}"
 msgstr "{hours, plural, one {# hodina} few {# hodiny} other {# hodin}}"
 
@@ -162,15 +152,7 @@ msgstr "{hours, plural, one {# hodina} few {# hodiny} other {# hodin}}"
 msgid "{karmaPoints} karma points"
 msgstr "{karmaPoints} bodů karmy"
 
-#: src/components/events/CreateEventForm.tsx:537
-msgid "{levelName} players only"
-msgstr "Pouze hráči úrovně {levelName}"
-
-#: src/components/events/CreateEventForm.tsx:534
-msgid "{levelNames} players only"
-msgstr "Pouze hráči úrovní {levelNames}"
-
-#: src/components/events/CreateEventForm.tsx:441
+#: src/components/events/CreateEventForm.tsx:509
 msgid "{minutes, plural, one {# minute} other {# minutes}}"
 msgstr "{minutes, plural, one {# minuta} few {# minuty} other {# minut}}"
 
@@ -189,6 +171,14 @@ msgstr "{name} foto {index}"
 #: src/routes/api/og/event/$eventId.tsx:296
 msgid "{participantsCount}/{maxParticipants} players"
 msgstr "{participantsCount}/{maxParticipants} hráčů"
+
+#: src/components/events/CreateEventForm.tsx:763
+msgid "{preset} min"
+msgstr "{preset} min"
+
+#: src/components/events/CreateEventForm.tsx:607
+msgid "{reservedSpots} reserved"
+msgstr "Rezervováno míst: {reservedSpots}"
 
 #: src/pages/LeaderboardPage.tsx:278
 msgid "{sportName} - Most active event organizers"
@@ -234,11 +224,11 @@ msgstr "{spotsLeft, plural, one {# volné místo} few {# volná místa} other {#
 msgid "{time} ({duration} minutes)"
 msgstr "{time} ({duration} minut)"
 
-#: src/components/events/CreateEventForm.tsx:491
+#: src/components/events/CreateEventForm.tsx:559
 msgid "{timeLabel} (+{days})"
 msgstr "{timeLabel} (+{days})"
 
-#: src/components/events/CreateEventForm.tsx:463
+#: src/components/events/CreateEventForm.tsx:531
 msgid "{timeLabel} (day before)"
 msgstr "{timeLabel} (den předem)"
 
@@ -246,7 +236,7 @@ msgstr "{timeLabel} (den předem)"
 msgid "{title} Leaderboard"
 msgstr "Žebříček: {title}"
 
-#: src/components/events/CreateEventForm.tsx:427
+#: src/components/events/CreateEventForm.tsx:495
 msgid "{totalMinutes, plural, one {# minute} other {# minutes}}"
 msgstr "{totalMinutes, plural, one {# minuta} few {# minuty} other {# minut}}"
 
@@ -263,7 +253,7 @@ msgid "• Supported formats: JPG, PNG, GIF"
 msgstr "• Podporované formáty: JPG, PNG, GIF"
 
 #. placeholder {0}: venue.facilities.length - 4
-#: src/components/venues/VenueSelector.tsx:295
+#: src/components/venues/VenueSelector.tsx:303
 msgid "+{0} more"
 msgstr "+{0} dalších"
 
@@ -274,10 +264,6 @@ msgstr "+{count} dalších"
 #: src/components/events/JoinActionCard.tsx:288
 msgid "+{count} participants reserved"
 msgstr "+{count} zapsaných účastníků"
-
-#: src/components/events/CreateEventForm.tsx:876
-msgid "+X participants reserved"
-msgstr "+X zapsaných účastníků"
 
 #: src/pages/PrivacyPage.tsx:97
 msgid "<0>Communication:</0> Send notifications about events, karma updates, and important platform announcements"
@@ -338,29 +324,13 @@ msgstr "<0>Vaše osobní údaje nikdy neprodáváme</0> třetím stranám pro ma
 
 #. placeholder {0}: perPlayerCost.toFixed(2)
 #. placeholder {1}: formData.currency
-#: src/components/events/CreateEventForm.tsx:1136
+#: src/components/events/CreateEventForm.tsx:908
 msgid "~{0} {1} per player (based on ideal players)"
 msgstr "~{0} {1} na hráče (při ideálním počtu)"
 
-#: src/components/events/CreateEventForm.tsx:429
+#: src/components/events/CreateEventForm.tsx:497
 msgid "1 hour"
 msgstr "1 hodina"
-
-#: src/components/events/CreateEventForm.tsx:842
-msgid "120m"
-msgstr "120m"
-
-#: src/components/events/CreateEventForm.tsx:843
-msgid "180m"
-msgstr "180m"
-
-#: src/components/events/CreateEventForm.tsx:840
-msgid "30m"
-msgstr "30m"
-
-#: src/components/events/CreateEventForm.tsx:841
-msgid "60m"
-msgstr "60m"
 
 #: src/lib/errorMessages.ts:8
 msgid "A selected guest is blocked from this organizer’s events."
@@ -465,12 +435,16 @@ msgstr "Aktivní hráči"
 msgid "Activity Information"
 msgstr "Údaje o aktivitě"
 
+#: src/components/events/CreateEventForm.tsx:824
+msgid "Add game rules"
+msgstr "Přidat pravidla hry"
+
 #: src/components/events/EventCommentComposer.tsx:286
 msgid "Add GIF"
 msgstr "Přidat GIF"
 
 #: src/components/venues/AddVenueModal.tsx:472
-#: src/components/venues/VenueSelector.tsx:148
+#: src/components/venues/VenueSelector.tsx:200
 #: src/pages/ManageVenuesPage.tsx:312
 msgid "Add New Venue"
 msgstr "Přidat nové místo"
@@ -487,7 +461,7 @@ msgstr "Přidat obrázky"
 msgid "Add sports..."
 msgstr "Přidat sporty..."
 
-#: src/components/venues/VenueSelector.tsx:359
+#: src/components/venues/VenueSelector.tsx:368
 msgid "Add the First Venue"
 msgstr "Přidat první místo"
 
@@ -524,11 +498,11 @@ msgstr "Je vyžadován přístup správce"
 msgid "Administrator access required"
 msgstr "Vyžadován přístup správce"
 
-#: src/components/events/EventPaymentSettings.tsx:261
+#: src/components/events/EventPaymentSettings.tsx:15
 msgid "Advance payment on trust"
 msgstr "Platba předem na dobré slovo"
 
-#: src/components/events/EventPaymentSettings.tsx:252
+#: src/components/events/EventPaymentSettings.tsx:16
 msgid "Advance payment verified by Fio banka"
 msgstr "Platba předem ověřená Fio bankou"
 
@@ -558,10 +532,6 @@ msgstr "Všichni ostatní potvrzení účastníci, kteří mají zapnuté e-mail
 msgid "All selected"
 msgstr "Vše vybráno"
 
-#: src/components/events/CreateEventForm.tsx:530
-msgid "All skill levels welcome"
-msgstr "Všechny úrovně dovedností vítány"
-
 #: src/pages/PastEventsPage.tsx:176
 #: src/pages/VenuesPage.tsx:247
 msgid "All sports"
@@ -590,7 +560,7 @@ msgstr "Amatérské sporty – {city}"
 msgid "Amateur sports leaderboard | {SITE_NAME}"
 msgstr "Žebříček amatérských sportovců | {SITE_NAME}"
 
-#: src/components/events/ParticipantCapacityFields.tsx:61
+#: src/components/events/CreateEventForm.tsx:817
 msgid "Any extra players will be put on a waitlist"
 msgstr "Případní další hráči budou zapsáni na čekací listinu"
 
@@ -610,7 +580,7 @@ msgstr "Přibl. {price} {currency} / hod"
 msgid "Arbitration or court proceedings in Prague, Czech Republic"
 msgstr "Rozhodčí nebo soudní řízení v Praze v České republice"
 
-#: src/components/events/CreateEventForm.tsx:1316
+#: src/components/events/CreateEventForm.tsx:1171
 msgid "Are you sure you want to cancel this event? This action cannot be undone."
 msgstr "Opravdu chcete tuto událost zrušit? Tuto akci nelze vrátit zpět."
 
@@ -652,7 +622,7 @@ msgstr "Zákaz účasti byl aktualizován."
 msgid "Attendance bans"
 msgstr "Zákazy účasti"
 
-#: src/components/events/EventPaymentSettings.tsx:122
+#: src/components/events/EventPaymentSettings.tsx:138
 msgid "Attendance is confirmed when the player joins. Payment can be arranged later."
 msgstr "Účast je potvrzena hned při přihlášení hráče. Platbu lze vyřešit později."
 
@@ -731,7 +701,7 @@ msgstr "Jednotka délky zákazu"
 msgid "Bank account updated!"
 msgstr "Bankovní účet aktualizován!"
 
-#: src/components/events/EventPaymentSettings.tsx:211
+#: src/components/events/EventPaymentSettings.tsx:227
 msgid "Based on total price and ideal player count (or maximum). Payment settings are locked after the first registration."
 msgstr "Vychází z celkové ceny a ideálního počtu hráčů (případně maxima). Po první registraci už nelze platební podmínky změnit."
 
@@ -860,7 +830,7 @@ msgstr "Pořádá {0}"
 msgid "By accessing and using hraj.eu (\"the Platform\"), you accept and agree to be bound by the terms and provision of this agreement. If you do not agree to abide by the above, please do not use this service."
 msgstr "Přístupem k hraj.eu („platformě“) a jejím používáním přijímáte podmínky této dohody a zavazujete se je dodržovat. Pokud s nimi nesouhlasíte, tuto službu prosím nepoužívejte."
 
-#: src/components/venues/VenueSelector.tsx:99
+#: src/components/venues/VenueSelector.tsx:110
 #: src/lib/localizedNames.ts:34
 msgid "Café"
 msgstr "Kavárna"
@@ -874,7 +844,7 @@ msgid "Call {name} at {phone}"
 msgstr "Zavolat uživateli {name} na číslo {phone}"
 
 #: src/components/events/EventComments.tsx:219
-#: src/components/events/EventPaymentSettings.tsx:222
+#: src/components/events/EventPaymentSettings.tsx:238
 #: src/components/user/BlockPlayerButton.tsx:94
 #: src/components/user/FioConnectionCard.tsx:200
 #: src/components/user/PaymentInformationCard.tsx:225
@@ -890,14 +860,14 @@ msgstr "Zavolat uživateli {name} na číslo {phone}"
 msgid "Cancel"
 msgstr "Zrušit"
 
-#: src/components/events/CreateEventForm.tsx:1284
+#: src/components/events/CreateEventForm.tsx:1142
 #: src/pages/EventDetailsPage.tsx:825
 #: src/pages/EventDetailsPage.tsx:916
 #: src/pages/EventDetailsPage.tsx:1863
 msgid "Cancel Event"
 msgstr "Zrušit událost"
 
-#: src/components/events/CreateEventForm.tsx:1315
+#: src/components/events/CreateEventForm.tsx:1170
 msgid "Cancel Event?"
 msgstr "Zrušit událost?"
 
@@ -913,7 +883,7 @@ msgstr "Zrušit tuto událost?"
 msgid "Canceling events last minute (-3 points)"
 msgstr "Zrušení událostí na poslední chvíli (-3 body)"
 
-#: src/components/events/CreateEventForm.tsx:897
+#: src/components/events/CreateEventForm.tsx:853
 msgid "Cancellation Deadline *"
 msgstr "Lhůta pro zrušení *"
 
@@ -925,7 +895,7 @@ msgstr "Pravidla pro zrušení události musí být účastníkům jasně sděle
 msgid "Cancellation Policy"
 msgstr "Storno podmínky"
 
-#: src/components/events/CreateEventForm.tsx:1322
+#: src/components/events/CreateEventForm.tsx:1177
 msgid "Cancellation Reason (Optional)"
 msgstr "Důvod zrušení (nepovinné)"
 
@@ -934,7 +904,7 @@ msgstr "Důvod zrušení (nepovinné)"
 msgid "Cancelled"
 msgstr "Zrušeno"
 
-#: src/components/events/CreateEventForm.tsx:1361
+#: src/components/events/CreateEventForm.tsx:1216
 #: src/pages/EventDetailsPage.tsx:1858
 msgid "Cancelling..."
 msgstr "Probíhá rušení..."
@@ -955,7 +925,8 @@ msgstr "Křídová"
 msgid "Challenging conditions"
 msgstr "Náročné podmínky"
 
-#: src/components/events/EventPaymentSettings.tsx:71
+#: src/components/events/EventPaymentSettings.tsx:87
+#: src/components/venues/VenueSelector.tsx:153
 #: src/pages/UserProfilePage.tsx:710
 msgid "Change"
 msgstr "Změnit"
@@ -964,7 +935,7 @@ msgstr "Změnit"
 msgid "Change Password"
 msgstr "Změnit heslo"
 
-#: src/components/events/EventPaymentSettings.tsx:92
+#: src/components/events/EventPaymentSettings.tsx:108
 msgid "Change payment mode"
 msgstr "Změnit režim placení"
 
@@ -976,11 +947,15 @@ msgstr "Změny podmínek"
 msgid "Changing Password..."
 msgstr "Měním heslo…"
 
-#: src/components/venues/VenueSelector.tsx:105
+#: src/components/venues/VenueSelector.tsx:116
 #: src/lib/localizedNames.ts:40
 #: src/lib/localizedNames.ts:41
 msgid "Changing Rooms"
 msgstr "Šatny"
+
+#: src/components/events/CreateEventForm.tsx:604
+msgid "Check {cancellationTimeInline} before start"
+msgstr "Kontrola {cancellationTimeInline} před začátkem"
 
 #: src/components/events/EventPaymentsPanel.tsx:83
 msgid "Check payments"
@@ -1091,9 +1066,10 @@ msgstr "Kliknutím na QR kód jej zvětšíte."
 msgid "Click a swatch to copy its hex code."
 msgstr "Kliknutím na barvu zkopírujete její hex kód."
 
-#: src/components/events/CreateEventForm.tsx:1290
+#: src/components/events/CreateEventForm.tsx:1146
 #: src/components/events/EditableEventCard.tsx:259
-#: src/components/events/EventPaymentSettings.tsx:97
+#: src/components/events/EventPaymentSettings.tsx:113
+#: src/components/venues/VenueSelector.tsx:153
 msgid "Close"
 msgstr "Zavřít"
 
@@ -1200,7 +1176,7 @@ msgstr "Propojte český účet Fio vedený v CZK."
 msgid "Connect Fio account"
 msgstr "Propojit účet Fio"
 
-#: src/components/events/EventPaymentSettings.tsx:198
+#: src/components/events/EventPaymentSettings.tsx:214
 msgid "Connect Fio in your profile"
 msgstr "Propojit Fio v profilu"
 
@@ -1282,11 +1258,11 @@ msgstr "Zkopírovat barvu {0}"
 msgid "Copy description"
 msgstr "Zkopírovat popis"
 
-#: src/components/events/CreateEventForm.tsx:1230
+#: src/components/events/CreateEventForm.tsx:1026
 msgid "Core group"
 msgstr "Základní skupina"
 
-#: src/components/events/CreateEventForm.tsx:1212
+#: src/components/events/CreateEventForm.tsx:1010
 msgid "Core Group Early Access"
 msgstr "Časný přístup pro základní skupinu"
 
@@ -1294,7 +1270,7 @@ msgstr "Časný přístup pro základní skupinu"
 msgid "Core group not found"
 msgstr "Stálá skupina nebyla nalezena"
 
-#: src/components/events/CreateEventForm.tsx:281
+#: src/components/events/CreateEventForm.tsx:328
 msgid "Core group window must be between 2 hours and 14 days."
 msgstr "Okno pro základní skupinu musí být mezi 2 hodinami a 14 dny."
 
@@ -1371,7 +1347,7 @@ msgstr "Vytvořit účet"
 msgid "Create and edit reusable groups for early event access."
 msgstr "Vytvářejte a upravujte opakovaně používané skupiny pro časný přístup k událostem."
 
-#: src/components/events/CreateEventForm.tsx:1293
+#: src/components/events/CreateEventForm.tsx:1149
 #: src/components/layout/Header.tsx:117
 #: src/components/layout/Header.tsx:193
 #: src/pages/DiscoverPage.tsx:371
@@ -1387,7 +1363,7 @@ msgstr "Vytvářejte události s integrací plateb, vyvažováním týmů a auto
 msgid "Create Group"
 msgstr "Vytvořit skupinu"
 
-#: src/components/events/CreateEventForm.tsx:563
+#: src/components/events/CreateEventForm.tsx:633
 msgid "Create New Event"
 msgstr "Vytvořit novou událost"
 
@@ -1423,7 +1399,7 @@ msgstr "Chorvatsko"
 msgid "Croatian Kuna"
 msgstr "Chorvatská kuna"
 
-#: src/components/events/CreateEventForm.tsx:1145
+#: src/components/events/CreateEventForm.tsx:913
 #: src/components/venues/AddVenueModal.tsx:898
 msgid "Currency"
 msgstr "Měna"
@@ -1444,9 +1420,9 @@ msgstr "Aktuální šampion"
 msgid "Current Password"
 msgstr "Současné heslo"
 
-#: src/components/events/CreateEventForm.tsx:1048
-msgid "Current Restriction"
-msgstr "Současné omezení"
+#: src/components/events/CreateEventForm.tsx:773
+msgid "Custom"
+msgstr "Vlastní"
 
 #: src/components/user/PaymentInformationCard.tsx:38
 msgid "Cyprus"
@@ -1476,11 +1452,10 @@ msgstr "Možnost exportu dat před smazáním"
 msgid "Data Security"
 msgstr "Zabezpečení údajů"
 
-#: src/components/events/CreateEventForm.tsx:792
+#: src/components/events/CreateEventForm.tsx:724
 msgid "Date *"
 msgstr "Datum *"
 
-#: src/components/events/CreateEventForm.tsx:786
 #: src/pages/DiscoverPage.tsx:196
 #: src/pages/DiscoverPage.tsx:202
 #: src/pages/DiscoverPage.tsx:278
@@ -1493,11 +1468,11 @@ msgstr "Datum a čas"
 msgid "days"
 msgstr "dny"
 
-#: src/components/events/CreateEventForm.tsx:907
-msgid "Deadline"
-msgstr "Uzávěrka"
+#: src/components/events/CreateEventForm.tsx:603
+msgid "Deadline at {cancellationDeadlineTime}"
+msgstr "uzávěrka v {cancellationDeadlineTime}"
 
-#: src/components/events/CreateEventForm.tsx:948
+#: src/components/events/CreateEventForm.tsx:873
 msgid "Deadline:"
 msgstr "Uzávěrka:"
 
@@ -1568,7 +1543,7 @@ msgstr "Spory mezi uživateli nebo konflikty související s událostmi"
 msgid "Distance"
 msgstr "Vzdálenost"
 
-#: src/components/events/CreateEventForm.tsx:660
+#: src/components/events/CreateEventForm.tsx:699
 msgid "does not support"
 msgstr "nepodporuje"
 
@@ -1601,7 +1576,8 @@ msgstr "Oblékněte se teplě a vyhraďte si více času na zahřání"
 msgid "Duplicate Event"
 msgstr "Duplikovat událost"
 
-#: src/components/events/CreateEventForm.tsx:821
+#: src/components/events/CreateEventForm.tsx:750
+#: src/components/events/CreateEventForm.tsx:779
 msgid "Duration (minutes)"
 msgstr "Trvání (minuty)"
 
@@ -1613,7 +1589,7 @@ msgstr "např. +420 777 123 456"
 msgid "e.g., Central Park Football Field"
 msgstr "např. Fotbalové hřiště Central Park"
 
-#: src/components/events/CreateEventForm.tsx:1330
+#: src/components/events/CreateEventForm.tsx:1185
 msgid "e.g., Weather conditions, Insufficient players..."
 msgstr "např. nepřízeň počasí, nedostatek hráčů..."
 
@@ -1621,13 +1597,21 @@ msgstr "např. nepřízeň počasí, nedostatek hráčů..."
 msgid "Each picture must be nonempty and no larger than 10 MB."
 msgstr "Každý obrázek musí být neprázdný a mít nejvýše 10 MB."
 
-#: src/components/events/EventPaymentSettings.tsx:164
+#: src/components/events/EventPaymentSettings.tsx:180
 msgid "Each player gets a personal QR code. Attendance is confirmed only after the bank verifies payment."
 msgstr "Každý hráč dostane vlastní QR kód. Účast je potvrzena až po ověření platby v bance."
 
-#: src/components/events/CreateEventForm.tsx:1255
+#: src/components/events/CreateEventForm.tsx:625
+msgid "Early access"
+msgstr "Časný přístup"
+
+#: src/components/events/CreateEventForm.tsx:1047
 msgid "Early access duration from now (hours)"
 msgstr "Doba trvání časného přístupu od teď (hodiny)"
+
+#: src/components/events/CreateEventForm.tsx:625
+msgid "Early access for {groupName}"
+msgstr "Časný přístup pro skupinu {groupName}"
 
 #: src/pages/LeaderboardPage.tsx:710
 msgid "Earn Points For:"
@@ -1650,7 +1634,7 @@ msgstr "Upravit"
 msgid "Edit comment"
 msgstr "Upravit komentář"
 
-#: src/components/events/CreateEventForm.tsx:563
+#: src/components/events/CreateEventForm.tsx:633
 #: src/pages/EventDetailsPage.tsx:816
 #: src/pages/EventDetailsPage.tsx:907
 msgid "Edit Event"
@@ -1710,7 +1694,7 @@ msgstr "Ověření e-mailu"
 msgid "Email verification successful."
 msgstr "E-mailová adresa byla úspěšně ověřena."
 
-#: src/components/events/CreateEventForm.tsx:1221
+#: src/components/events/CreateEventForm.tsx:1018
 msgid "Enable private preview for selected users before public visibility"
 msgstr "Povolit soukromý náhled pro vybrané uživatele před veřejnou viditelností"
 
@@ -1718,11 +1702,11 @@ msgstr "Povolit soukromý náhled pro vybrané uživatele před veřejnou vidite
 msgid "Encryption of data in transit and at rest"
 msgstr "Šifrování přenášených i uložených dat"
 
-#: src/components/events/CreateEventForm.tsx:847
+#: src/components/events/CreateEventForm.tsx:794
 msgid "Ends at {endTimeLabel}"
 msgstr "Končí v {endTimeLabel}"
 
-#: src/components/events/CreateEventForm.tsx:976
+#: src/components/events/CreateEventForm.tsx:986
 msgid "Enforce skill level restrictions"
 msgstr "Vynutit omezení úrovně dovedností"
 
@@ -1778,7 +1762,7 @@ msgstr "Níže zadejte nové heslo"
 msgid "Enter your username or email to login to your account"
 msgstr "Pro přihlášení ke svému účtu zadejte uživatelské jméno nebo e-mail"
 
-#: src/components/venues/VenueSelector.tsx:103
+#: src/components/venues/VenueSelector.tsx:114
 #: src/lib/localizedNames.ts:42
 msgid "Equipment"
 msgstr "Vybavení"
@@ -1895,7 +1879,7 @@ msgstr "Termín události se změnil"
 msgid "Event time changed: {title}"
 msgstr "Změna termínu události: {title}"
 
-#: src/components/events/CreateEventForm.tsx:686
+#: src/components/events/CreateEventForm.tsx:709
 msgid "Event Title *"
 msgstr "Název události *"
 
@@ -1951,7 +1935,6 @@ msgstr "Přesné místo konání *"
 msgid "Excellent player!"
 msgstr "Skvělý hráč!"
 
-#: src/components/events/CreateEventForm.tsx:1032
 #: src/components/user/SkillLevelBadge.tsx:33
 msgid "Experienced competitive players"
 msgstr "Zkušení soutěžní hráči"
@@ -2107,7 +2090,7 @@ msgstr "Nepodařilo se aktualizovat místo. Zkuste to prosím znovu."
 msgid "Failed to upload image. Please try again."
 msgstr "Nepodařilo se nahrát obrázek. Zkuste to prosím znovu."
 
-#: src/components/events/CreateEventForm.tsx:332
+#: src/components/events/CreateEventForm.tsx:396
 #: src/components/venues/AddVenueModal.tsx:277
 msgid "Failed to upload images. Please try again."
 msgstr "Nepodařilo se nahrát obrázky. Zkuste to prosím znovu."
@@ -2139,10 +2122,6 @@ msgstr "Pozemní hokej"
 #: src/components/weather/WeatherWidget.tsx:275
 msgid "Field/court may be slippery"
 msgstr "Hřiště/kurt může být kluzký"
-
-#: src/components/events/CreateEventForm.tsx:568
-msgid "Fill in the details to organize your next game"
-msgstr "Vyplňte podrobnosti a uspořádejte svou další hru"
 
 #: src/pages/VenuesPage.tsx:218
 msgid "Filter by city"
@@ -2227,7 +2206,7 @@ msgid "Fio payments require CZK"
 msgstr "Platby přes Fio vyžadují měnu CZK"
 
 #: src/components/events/EventPaymentCard.tsx:49
-#: src/components/events/EventPaymentSettings.tsx:204
+#: src/components/events/EventPaymentSettings.tsx:220
 msgid "Fixed price per player:"
 msgstr "Pevná cena za hráče:"
 
@@ -2307,9 +2286,10 @@ msgstr "Futsal"
 msgid "Futsal - Thursday - 18:30"
 msgstr "Futsal – čtvrtek – 18:30"
 
-#: src/components/events/CreateEventForm.tsx:702
-msgid "Game Rules (Optional)"
-msgstr "Pravidla hry (nepovinné)"
+#: src/components/events/CreateEventForm.tsx:824
+#: src/components/events/CreateEventForm.tsx:826
+msgid "Game rules"
+msgstr "Pravidla hry"
 
 #: src/pages/EventDetailsPage.tsx:738
 msgid "Game Rules & Guidelines"
@@ -2487,10 +2467,6 @@ msgstr "Horko a slunečno"
 msgid "How Karma Points Work"
 msgstr "Jak fungují body karmy"
 
-#: src/components/events/CreateEventForm.tsx:900
-msgid "How long before the event should we check if there are enough players?"
-msgstr "Jak dlouho před událostí máme zkontrolovat, zda je dostatek hráčů?"
-
 #: src/components/venues/AddVenueModal.tsx:817
 msgid "How to find and access the playing area..."
 msgstr "Jak najít a vstoupit na herní plochu..."
@@ -2563,7 +2539,7 @@ msgstr "Tento způsob ověření není podporován"
 msgid "Ideal"
 msgstr "Ideál"
 
-#: src/components/events/ParticipantCapacityFields.tsx:119
+#: src/components/events/ParticipantCapacityFields.tsx:57
 msgid "Ideal Players *"
 msgstr "Ideální počet hráčů *"
 
@@ -2577,7 +2553,7 @@ msgstr "Ideální počet dosažen"
 msgid "Ideal: {count} players"
 msgstr "Ideál: {count} hráčů"
 
-#: src/components/events/ParticipantCapacityFields.tsx:105
+#: src/components/events/CreateEventForm.tsx:879
 msgid "If fewer than the minimum number of players join by the cancellation deadline, the event will be automatically cancelled and all participants will be notified."
 msgstr "Pokud se do uzávěrky nepřihlásí alespoň minimální počet hráčů, událost bude automaticky zrušena a všichni účastníci budou informováni."
 
@@ -2673,6 +2649,10 @@ msgstr "Neplatné údaje"
 msgid "Invalid token"
 msgstr "Neplatný ověřovací kód"
 
+#: src/components/events/CreateEventForm.tsx:618
+msgid "Invite only"
+msgstr "Pouze pro pozvané"
+
 #: src/pages/PrivacyPage.tsx:67
 msgid "IP address and general location"
 msgstr "IP adresa a přibližná poloha"
@@ -2744,7 +2724,7 @@ msgstr "Přihlašuji…"
 msgid "JPG, PNG or GIF up to 5MB"
 msgstr "JPG, PNG nebo GIF do 5 MB"
 
-#: src/components/events/CreateEventForm.tsx:747
+#: src/components/events/CreateEventForm.tsx:1098
 #: src/components/venues/AddVenueModal.tsx:677
 msgid "JPG, PNG up to 10MB each"
 msgstr "JPG, PNG do 10 MB každý"
@@ -2775,7 +2755,7 @@ msgstr "Systém karmy a pravidla komunity"
 msgid "Karma: {karmaPoints}"
 msgstr "Karma: {karmaPoints}"
 
-#: src/components/events/CreateEventForm.tsx:1340
+#: src/components/events/CreateEventForm.tsx:1195
 #: src/pages/EventDetailsPage.tsx:1848
 msgid "Keep Event"
 msgstr "Ponechat událost"
@@ -2884,7 +2864,7 @@ msgstr "Načítám mapu…"
 msgid "Loading payments…"
 msgstr "Načítám platby…"
 
-#: src/components/events/CreateEventForm.tsx:671
+#: src/components/events/CreateEventForm.tsx:684
 #: src/pages/ManageVenuesPage.tsx:202
 msgid "Loading venues..."
 msgstr "Načítám místa..."
@@ -2971,11 +2951,11 @@ msgstr "Správa zákazů účasti"
 msgid "Manage Core Groups"
 msgstr "Spravovat základní skupiny"
 
-#: src/components/events/EventPaymentSettings.tsx:183
+#: src/components/events/EventPaymentSettings.tsx:199
 msgid "Manage Fio connection"
 msgstr "Spravovat propojení s Fio"
 
-#: src/components/events/CreateEventForm.tsx:1236
+#: src/components/events/CreateEventForm.tsx:1029
 msgid "Manage groups"
 msgstr "Spravovat skupiny"
 
@@ -3013,11 +2993,7 @@ msgstr "Označeno jako zaplacené {timeAgo}"
 msgid "Maximum"
 msgstr "Maximum"
 
-#: src/components/events/ParticipantCapacityFields.tsx:58
-msgid "Maximum capacity"
-msgstr "Maximální kapacita"
-
-#: src/components/events/ParticipantCapacityFields.tsx:40
+#: src/components/events/CreateEventForm.tsx:798
 msgid "Maximum Players *"
 msgstr "Maximální počet hráčů *"
 
@@ -3061,6 +3037,10 @@ msgstr "Zprávy a komunikace na platformě"
 msgid "min"
 msgstr "min"
 
+#: src/components/events/CreateEventForm.tsx:601
+msgid "Min. {minimumPlayers} · Ideal {idealPlayers}"
+msgstr "Min. {minimumPlayers} · ideál {idealPlayers}"
+
 #: src/pages/EventDetailsPage.tsx:1160
 msgid "Minimum"
 msgstr "Minimum"
@@ -3069,7 +3049,7 @@ msgstr "Minimum"
 msgid "Minimum participants not reached"
 msgstr "Nebyl dosažen minimální počet účastníků"
 
-#: src/components/events/ParticipantCapacityFields.tsx:75
+#: src/components/events/ParticipantCapacityFields.tsx:34
 msgid "Minimum Players *"
 msgstr "Minimální počet hráčů *"
 
@@ -3190,7 +3170,6 @@ msgstr "Nový termín"
 msgid "New time: {newWhen}"
 msgstr "Nový termín: {newWhen}"
 
-#: src/components/events/CreateEventForm.tsx:1028
 #: src/components/user/SkillLevelBadge.tsx:23
 msgid "New to the sport or casual players"
 msgstr "Začátečníci nebo rekreační hráči"
@@ -3213,7 +3192,7 @@ msgstr "Nejnovější nejdříve"
 msgid "Next"
 msgstr "Další"
 
-#: src/components/events/EventPaymentSettings.tsx:269
+#: src/components/events/EventPaymentSettings.tsx:14
 msgid "No advance payment"
 msgstr "Bez placení předem"
 
@@ -3292,7 +3271,11 @@ msgstr "Žádní hráči nenalezeni"
 msgid "No players have skill levels recorded for {0}."
 msgstr "Pro {0} nejsou zaznamenány úrovně dovedností."
 
-#: src/components/events/CreateEventForm.tsx:776
+#: src/components/events/CreateEventForm.tsx:615
+msgid "No price set"
+msgstr "Bez uvedené ceny"
+
+#: src/components/events/CreateEventForm.tsx:1127
 msgid "No QR codes uploaded yet."
 msgstr "Zatím nejsou nahrány žádné QR kódy."
 
@@ -3304,7 +3287,7 @@ msgstr "Žádné uložené události"
 msgid "No skill levels set yet"
 msgstr "Zatím nemáte nastavenou žádnou úroveň"
 
-#: src/components/events/CreateEventForm.tsx:709
+#: src/components/events/CreateEventForm.tsx:831
 msgid "No slide tackles, bring light/dark shirt, call your own fouls..."
 msgstr "Žádné skluzy, přineste si světlý i tmavý dres, hlašte si vlastní fauly..."
 
@@ -3324,23 +3307,23 @@ msgstr "Zatím zde nejsou uvedeny žádné nadcházející hry. Níže uvedená 
 msgid "No users match this search."
 msgstr "Žádní uživatelé neodpovídají vyhledávání."
 
-#: src/components/venues/VenueSelector.tsx:352
+#: src/components/venues/VenueSelector.tsx:361
 msgid "No venues available"
 msgstr "Žádná místa nejsou k dispozici"
 
-#: src/components/venues/VenueSelector.tsx:350
+#: src/components/venues/VenueSelector.tsx:359
 msgid "No venues available for {sportName}"
 msgstr "Žádná místa nejsou k dispozici pro {sportName}"
 
-#: src/components/venues/VenueSelector.tsx:336
+#: src/components/venues/VenueSelector.tsx:345
 msgid "No venues found"
 msgstr "Nebyla nalezena žádná místa"
 
-#: src/components/venues/VenueSelector.tsx:346
+#: src/components/venues/VenueSelector.tsx:355
 msgid "No venues match \"{searchTerm}\""
 msgstr "Žádná místa neodpovídají hledání \"{searchTerm}\""
 
-#: src/components/venues/VenueSelector.tsx:344
+#: src/components/venues/VenueSelector.tsx:353
 msgid "No venues match \"{searchTerm}\" for {sportName}"
 msgstr "Žádná místa pro {sportName} neodpovídají hledání \"{searchTerm}\""
 
@@ -3439,7 +3422,7 @@ msgstr "Jedna osoba může mít pouze jeden účet"
 msgid "One-Time Password"
 msgstr "Jednorázový kód"
 
-#: src/components/events/CreateEventForm.tsx:315
+#: src/components/events/CreateEventForm.tsx:379
 msgid "Only {remainingSlots} more QR code images can be uploaded for this event."
 msgstr "Pro tuto událost lze nahrát už jen {remainingSlots, plural, one {jeden další obrázek} few {{remainingSlots} další obrázky} other {{remainingSlots} dalších obrázků}} QR kódů."
 
@@ -3459,7 +3442,7 @@ msgstr "Otevřeno"
 msgid "Open spot"
 msgstr "Volné místo"
 
-#: src/components/events/CreateEventForm.tsx:1076
+#: src/components/events/CreateEventForm.tsx:621
 msgid "Open to All Skill Levels"
 msgstr "Otevřené pro všechny úrovně"
 
@@ -3558,15 +3541,10 @@ msgstr "Stránka nenalezena"
 msgid "Paid"
 msgstr "Zaplaceno"
 
-#: src/components/venues/VenueSelector.tsx:95
+#: src/components/venues/VenueSelector.tsx:106
 #: src/lib/localizedNames.ts:31
 msgid "Parking"
 msgstr "Parkování"
-
-#: src/components/events/CreateEventForm.tsx:886
-#: src/routes/scenarios.participant-capacity.tsx:35
-msgid "Participants"
-msgstr "Účastníci"
 
 #: src/pages/TOSPage.tsx:186
 msgid "Participants join events at their own risk"
@@ -3623,14 +3601,11 @@ msgstr "Minulé události"
 msgid "Pay to confirm attendance"
 msgstr "Zaplatit a potvrdit účast"
 
+#: src/components/events/CreateEventForm.tsx:887
 #: src/components/events/EventPaymentCard.tsx:38
 #: src/components/events/EventPaymentsPanel.tsx:260
 msgid "Payment"
 msgstr "Platba"
-
-#: src/components/events/CreateEventForm.tsx:1109
-msgid "Payment (Optional)"
-msgstr "Platba (nepovinná)"
 
 #: src/components/user/FioConnectionCard.tsx:54
 msgid "Payment checks could not complete. Check your token or try again later."
@@ -3644,7 +3619,7 @@ msgstr "Potvrzování plateb"
 msgid "Payment details"
 msgstr "Platební údaje"
 
-#: src/components/events/CreateEventForm.tsx:1160
+#: src/components/events/CreateEventForm.tsx:927
 msgid "Payment Details"
 msgstr "Platební údaje"
 
@@ -3676,8 +3651,8 @@ msgstr "Účast potvrdíme až po zaplacení."
 msgid "Payment marked as complete."
 msgstr "Platba byla označena jako dokončená."
 
-#: src/components/events/EventPaymentSettings.tsx:53
-#: src/components/events/EventPaymentSettings.tsx:104
+#: src/components/events/EventPaymentSettings.tsx:69
+#: src/components/events/EventPaymentSettings.tsx:120
 msgid "Payment mode"
 msgstr "Režim placení"
 
@@ -3717,7 +3692,7 @@ msgstr "Platby kontrolujeme každých pět minut. Zpracování v bance může tr
 msgid "Pending"
 msgstr "Čeká na schválení"
 
-#: src/components/venues/VenueSelector.tsx:305
+#: src/components/venues/VenueSelector.tsx:313
 msgid "per hour"
 msgstr "za hodinu"
 
@@ -3735,7 +3710,7 @@ msgstr "Ideální pro sport!"
 msgid "Perfect game size"
 msgstr "Ideální velikost hry"
 
-#: src/components/events/ParticipantCapacityFields.tsx:146
+#: src/components/events/ParticipantCapacityFields.tsx:73
 msgid "Perfect number for the best game"
 msgstr "Ideální počet pro nejlepší hru"
 
@@ -3840,6 +3815,10 @@ msgstr "hráči"
 msgid "Players / capacity"
 msgstr "Hráči / kapacita"
 
+#: src/components/events/CreateEventForm.tsx:835
+msgid "Players & cancellation"
+msgstr "Účastníci a uzávěrka"
+
 #: src/components/events/JoinActionCard.tsx:268
 #: src/routes/scenarios.phone-numbers.tsx:342
 msgid "Players confirmed"
@@ -3848,11 +3827,6 @@ msgstr "Potvrzených hráčů"
 #: src/pages/EventDetailsPage.tsx:1514
 msgid "Players on the waitlist will automatically be added when spots become available."
 msgstr "Hráči na čekací listině budou automaticky přidáni, jakmile se uvolní místa."
-
-#. placeholder {0}: formData.sport ? getSportName(formData.sport) : i18n._(msg`this sport`)
-#: src/components/events/CreateEventForm.tsx:1056
-msgid "Players without the required skill level in {0} will not be able to join this event."
-msgstr "Hráči bez požadované úrovně dovedností v {0} se nebudou moci k této události připojit."
 
 #: src/components/weather/WeatherWidget.tsx:91
 msgid "Pleasant and sunny"
@@ -3906,19 +3880,19 @@ msgstr "Zadejte prosím název skupiny."
 msgid "Please read these terms carefully before using hraj.eu. By using our platform, you agree to these terms."
 msgstr "Před používáním hraj.eu si prosím pečlivě přečtěte tyto podmínky. Používáním naší platformy s nimi souhlasíte."
 
-#: src/components/events/CreateEventForm.tsx:277
+#: src/components/events/CreateEventForm.tsx:324
 msgid "Please select a core group."
 msgstr "Vyberte prosím základní skupinu."
 
-#: src/components/events/CreateEventForm.tsx:664
+#: src/components/events/CreateEventForm.tsx:701
 msgid "Please select a different sport or choose a different venue."
 msgstr "Vyberte prosím jiný sport nebo jiné místo."
 
-#: src/components/events/CreateEventForm.tsx:265
+#: src/components/events/CreateEventForm.tsx:311
 msgid "Please select a sport for your event."
 msgstr "Prosím, vyberte sport pro vaši událost."
 
-#: src/components/events/CreateEventForm.tsx:271
+#: src/components/events/CreateEventForm.tsx:317
 msgid "Please select a venue for your event."
 msgstr "Vyberte prosím místo konání své události."
 
@@ -4079,7 +4053,7 @@ msgstr "Základní logo"
 msgid "Privacy Policy"
 msgstr "Zásady ochrany osobních údajů"
 
-#: src/components/events/CreateEventForm.tsx:1202
+#: src/components/events/CreateEventForm.tsx:976
 msgid "Private (invite-only)"
 msgstr "Soukromá (jen pro pozvané)"
 
@@ -4107,7 +4081,11 @@ msgstr "Poskytujte pravdivou zpětnou vazbu a přesné hodnocení úrovní doved
 msgid "Provider not found"
 msgstr "Přihlašovací služba nebyla nalezena"
 
-#: src/components/events/CreateEventForm.tsx:1190
+#: src/components/events/CreateEventForm.tsx:618
+msgid "Public"
+msgstr "Veřejná"
+
+#: src/components/events/CreateEventForm.tsx:966
 msgid "Public (discoverable by everyone)"
 msgstr "Veřejná (viditelná pro všechny)"
 
@@ -4117,12 +4095,12 @@ msgid "QR code enlarged"
 msgstr "QR kód zvětšen"
 
 #. placeholder {0}: index + 1
-#: src/components/events/CreateEventForm.tsx:760
+#: src/components/events/CreateEventForm.tsx:1111
 #: src/components/events/UploadedPaymentQrCodes.tsx:52
 msgid "QR code image {0}"
 msgstr "Obrázek QR kódu {0}"
 
-#: src/components/events/CreateEventForm.tsx:717
+#: src/components/events/CreateEventForm.tsx:1069
 #: src/components/events/UploadedPaymentQrCodes.tsx:33
 msgid "QR Codes"
 msgstr "QR kódy"
@@ -4226,7 +4204,6 @@ msgstr "Vracení plateb se řeší individuálně"
 msgid "Regular backups and disaster recovery procedures"
 msgstr "Pravidelné zálohy a postupy obnovy po havárii"
 
-#: src/components/events/CreateEventForm.tsx:1030
 #: src/components/user/SkillLevelBadge.tsx:28
 msgid "Regular players with some experience"
 msgstr "Pravidelní hráči s určitou zkušeností"
@@ -4247,7 +4224,7 @@ msgstr "Zbývá:"
 msgid "Remember me"
 msgstr "Zapamatovat si mě"
 
-#: src/components/events/CreateEventForm.tsx:767
+#: src/components/events/CreateEventForm.tsx:1118
 #: src/components/events/GuestUserInput.tsx:125
 #: src/components/venues/AddVenueModal.tsx:781
 #: src/pages/EventDetailsPage.tsx:1505
@@ -4325,7 +4302,7 @@ msgstr "Požadavek se nezdařil"
 msgid "Required to confirm"
 msgstr "Nutné pro potvrzení"
 
-#: src/components/events/ParticipantCapacityFields.tsx:102
+#: src/components/events/ParticipantCapacityFields.tsx:50
 msgid "Required to confirm event"
 msgstr "Nutné pro potvrzení události"
 
@@ -4341,7 +4318,7 @@ msgstr "Poslat kód znovu"
 msgid "Resend Verification Email"
 msgstr "Poslat ověřovací e-mail znovu"
 
-#: src/components/events/CreateEventForm.tsx:854
+#: src/components/events/CreateEventForm.tsx:839
 msgid "Reserved spots"
 msgstr "Rezervovaná místa"
 
@@ -4387,7 +4364,7 @@ msgstr "Revolut tag"
 msgid "Revolut tag updated!"
 msgstr "Revolut tag aktualizován!"
 
-#: src/components/events/CreateEventForm.tsx:1169
+#: src/components/events/CreateEventForm.tsx:934
 msgid "Revolut: @username or cash on spot"
 msgstr "Revolut: @uživatelskéjméno nebo hotovost na místě"
 
@@ -4408,7 +4385,7 @@ msgid "Rugby Union"
 msgstr "Ragby union"
 
 #: src/components/events/EventComments.tsx:234
-#: src/components/events/EventPaymentSettings.tsx:235
+#: src/components/events/EventPaymentSettings.tsx:251
 #: src/components/user/PaymentInformationCard.tsx:233
 #: src/components/user/PaymentInformationCard.tsx:293
 #: src/pages/EventDetailsPage.tsx:877
@@ -4417,7 +4394,7 @@ msgstr "Ragby union"
 msgid "Save"
 msgstr "Uložit"
 
-#: src/components/events/EventPaymentSettings.tsx:189
+#: src/components/events/EventPaymentSettings.tsx:205
 msgid "Save a read-only Fio API token with your bank account in your profile to enable bank verification."
 msgstr "Pro ověřování plateb uložte v profilu u bankovního účtu Fio API token pouze pro čtení."
 
@@ -4493,7 +4470,7 @@ msgstr "Hledat uživatele"
 msgid "Search venues"
 msgstr "Hledat sportoviště"
 
-#: src/components/venues/VenueSelector.tsx:136
+#: src/components/venues/VenueSelector.tsx:74
 msgid "Search venues by name or location..."
 msgstr "Hledat místa podle názvu nebo polohy..."
 
@@ -4517,7 +4494,7 @@ msgstr "Poznejte aktivní amatérské hráče a organizátory na hraj.eu. Najdě
 msgid "See you on the court."
 msgstr "Uvidíme se na hřišti."
 
-#: src/components/events/CreateEventForm.tsx:1244
+#: src/components/events/CreateEventForm.tsx:1039
 msgid "Select a core group"
 msgstr "Vybrat základní skupinu"
 
@@ -4529,9 +4506,13 @@ msgstr "Výběrem značky najdete sportoviště v seznamu."
 msgid "Select a player"
 msgstr "Vyberte hráče"
 
-#: src/components/events/CreateEventForm.tsx:597
+#: src/components/events/CreateEventForm.tsx:659
 msgid "Select a sport"
 msgstr "Vyberte sport"
+
+#: src/components/venues/VenueSelector.tsx:158
+msgid "Select a venue"
+msgstr "Vybrat místo"
 
 #: src/components/venues/AddVenueModal.tsx:634
 msgid "Select all facilities available at this venue"
@@ -4545,19 +4526,10 @@ msgstr "Vyberte alespoň jeden sport. Další můžete přidat později."
 msgid "Select Image"
 msgstr "Vybrat obrázek"
 
-#: src/components/events/CreateEventForm.tsx:743
+#: src/components/events/CreateEventForm.tsx:1094
 #: src/components/venues/AddVenueModal.tsx:702
 msgid "Select Images"
 msgstr "Vybrat obrázky"
-
-#. placeholder {0}: formData.sport ? getSportName(formData.sport) : 'the selected sport'
-#: src/components/events/CreateEventForm.tsx:983
-msgid "Select which skill levels are allowed to join this event. Only players with these skill levels in {0} will be able to join."
-msgstr "Vyberte, které úrovně dovedností se mohou připojit. Jen hráči s těmito úrovněmi v {0} se budou moci přihlásit."
-
-#: src/components/venues/VenueSelector.tsx:164
-msgid "Selected"
-msgstr "Vybráno"
 
 #: src/lib/errorMessages.ts:37
 msgid "Selected core group does not exist"
@@ -4587,7 +4559,7 @@ msgstr "Poslat ověřovací kód"
 msgid "Session expired. Re-authenticate to perform this action."
 msgstr "Platnost přihlášení vypršela. Pro provedení této akce se přihlaste znovu."
 
-#: src/components/events/CreateEventForm.tsx:1268
+#: src/components/events/CreateEventForm.tsx:1060
 msgid "Set from 2 hours up to 14 days (336 hours), counted from now."
 msgstr "Nastavte od 2 hodin do 14 dnů (336 hodin), počítáno od teď."
 
@@ -4610,15 +4582,15 @@ msgid "Share your experience playing with this person..."
 msgstr "Sdílejte svou zkušenost s hrou s tímto člověkem..."
 
 #. placeholder {0}: venuesWithoutSelected.length
-#: src/components/venues/VenueSelector.tsx:325
+#: src/components/venues/VenueSelector.tsx:334
 msgid "Show All {0} Venues"
 msgstr "Zobrazit všech {0} míst"
 
-#: src/components/venues/VenueSelector.tsx:323
+#: src/components/venues/VenueSelector.tsx:332
 msgid "Show Less"
 msgstr "Zobrazit méně"
 
-#: src/components/venues/VenueSelector.tsx:101
+#: src/components/venues/VenueSelector.tsx:112
 #: src/lib/localizedNames.ts:38
 #: src/lib/localizedNames.ts:39
 msgid "Showers"
@@ -4640,7 +4612,7 @@ msgstr "Zobrazeno {0} z {1} sportovišť"
 msgid "Showing {first}–{last} of {total} events"
 msgstr "Zobrazeno {first}–{last} z {total} událostí"
 
-#: src/components/events/CreateEventForm.tsx:640
+#: src/components/venues/VenueSelector.tsx:168
 msgid "Showing venues that support"
 msgstr "Zobrazuji místa, která podporují"
 
@@ -4692,10 +4664,6 @@ msgstr "Úroveň dovedností"
 #: src/components/user/SportsPreferencesCards.tsx:95
 msgid "Skill level guide"
 msgstr "Přehled úrovní dovedností"
-
-#: src/components/events/CreateEventForm.tsx:968
-msgid "Skill Level Requirements"
-msgstr "Požadavky na úroveň dovedností"
 
 #: src/components/user/OnboardingPreferencesScreen.tsx:126
 #: src/components/user/SportsPreferencesCards.tsx:80
@@ -4756,7 +4724,7 @@ msgstr "Spam, podvody nebo zavádějící informace"
 msgid "Sport"
 msgstr "Sport"
 
-#: src/components/events/CreateEventForm.tsx:576
+#: src/components/events/CreateEventForm.tsx:641
 msgid "Sport *"
 msgstr "Sport *"
 
@@ -4789,7 +4757,7 @@ msgstr "Sportoviště a místa pro hru | {SITE_NAME}"
 msgid "Sports:"
 msgstr "Sporty:"
 
-#: src/components/events/CreateEventForm.tsx:805
+#: src/components/events/CreateEventForm.tsx:736
 msgid "Start Time *"
 msgstr "Čas začátku *"
 
@@ -4822,7 +4790,7 @@ msgstr "Odebíráte"
 msgid "Subscribed for new city events"
 msgstr "Odběr nových her v tomto městě je zapnutý"
 
-#: src/components/events/CreateEventForm.tsx:694
+#: src/components/events/CreateEventForm.tsx:718
 msgid "Sunday Football at the Park"
 msgstr "Nedělní fotbal v parku"
 
@@ -4897,7 +4865,7 @@ msgstr "Organizátor tuto událost zrušil."
 msgid "The page you're looking for doesn't exist or has been moved."
 msgstr "Hledaná stránka neexistuje nebo byla přesunuta."
 
-#: src/components/events/EventPaymentSettings.tsx:143
+#: src/components/events/EventPaymentSettings.tsx:159
 msgid "The player checks “I have paid” after sending payment. This immediately confirms their attendance."
 msgstr "Hráč po odeslání platby zaškrtne „Zaplatil(a) jsem“. Tím je jeho účast ihned potvrzena."
 
@@ -4909,7 +4877,7 @@ msgstr "QR kód obsahuje aktuální cenu za jednu osobu."
 msgid "The same player cannot be added as a guest more than once."
 msgstr "Stejného hráče nelze přidat jako hosta více než jednou."
 
-#: src/components/events/CreateEventForm.tsx:659
+#: src/components/events/CreateEventForm.tsx:698
 msgid "The selected venue"
 msgstr "Vybrané místo"
 
@@ -4979,10 +4947,6 @@ msgstr "Tento měsíc"
 msgid "This page is only available to hraj.eu administrators."
 msgstr "Tato stránka je dostupná pouze správcům hraj.eu."
 
-#: src/components/events/CreateEventForm.tsx:1059
-msgid "this sport"
-msgstr "tento sport"
-
 #: src/components/user/FioConnectionCard.tsx:39
 msgid "This token is already connected to another user."
 msgstr "Tento token už používá jiný uživatel."
@@ -4998,10 +4962,6 @@ msgstr "Datum do"
 #: src/components/weather/WeatherWidget.tsx:102
 msgid "Thunderstorm expected"
 msgstr "Očekává se bouřka"
-
-#: src/components/events/ParticipantCapacityFields.tsx:64
-msgid "Tip: Increase max players to widen the sliders."
-msgstr "Tip: Zvyšte max. počet hráčů pro rozšíření posuvníků."
 
 #: src/components/weather/WeatherWidget.tsx:451
 msgid "Tips for {sport}"
@@ -5027,7 +4987,7 @@ msgstr "Nejlepší hráči podle karmy za tento sport"
 msgid "Top players by total karma points earned"
 msgstr "Nejlepší hráči podle celkové karmy"
 
-#: src/components/events/CreateEventForm.tsx:1114
+#: src/components/events/CreateEventForm.tsx:890
 msgid "Total Price"
 msgstr "Celková cena"
 
@@ -5130,13 +5090,9 @@ msgstr "Nadcházející hry"
 msgid "Update ban"
 msgstr "Aktualizovat zákaz"
 
-#: src/components/events/CreateEventForm.tsx:1293
+#: src/components/events/CreateEventForm.tsx:1149
 msgid "Update Event"
 msgstr "Aktualizovat událost"
-
-#: src/components/events/CreateEventForm.tsx:567
-msgid "Update the details of your event"
-msgstr "Aktualizujte podrobnosti o své události"
 
 #: src/components/venues/AddVenueModal.tsx:942
 msgid "Update Venue"
@@ -5182,7 +5138,7 @@ msgstr "Nahrát orientační plán"
 msgid "Upload Profile Picture"
 msgstr "Nahrát profilový obrázek"
 
-#: src/components/events/CreateEventForm.tsx:720
+#: src/components/events/CreateEventForm.tsx:1071
 msgid "Upload QR code images for check-in, payment, or event info."
 msgstr "Nahrajte obrázky QR kódů pro check-in, platbu nebo informace o události."
 
@@ -5195,7 +5151,7 @@ msgstr "Nahrajte fotky místa"
 msgid "Uploading pictures..."
 msgstr "Nahrávání obrázků…"
 
-#: src/components/events/CreateEventForm.tsx:741
+#: src/components/events/CreateEventForm.tsx:1092
 #: src/components/venues/AddVenueModal.tsx:697
 #: src/components/venues/AddVenueModal.tsx:759
 #: src/pages/UserProfilePage.tsx:1046
@@ -5276,7 +5232,7 @@ msgstr "Uživatelé odpovídají za případné daňové povinnosti"
 msgid "Users participate in sports activities at their own risk and are responsible for:"
 msgstr "Uživatelé se účastní sportovních aktivit na vlastní riziko a odpovídají za:"
 
-#: src/components/events/EventPaymentSettings.tsx:174
+#: src/components/events/EventPaymentSettings.tsx:190
 msgid "Uses the Fio account saved in your profile. You do not need to enter the token again."
 msgstr "Použije se Fio účet uložený ve vašem profilu. Token nemusíte zadávat znovu."
 
@@ -5294,11 +5250,15 @@ msgstr "Místo konání"
 msgid "Venue {0}"
 msgstr "Sportoviště {0}"
 
+#: src/components/events/CreateEventForm.tsx:682
+msgid "Venue *"
+msgstr "Místo konání *"
+
 #: src/pages/TOSPage.tsx:276
 msgid "Venue conditions or third-party services"
 msgstr "Stav sportovišť nebo služby třetích stran"
 
-#: src/components/events/CreateEventForm.tsx:419
+#: src/components/events/CreateEventForm.tsx:487
 msgid "Venue created successfully! It will be reviewed by our team before being made available to all users."
 msgstr "Místo bylo úspěšně vytvořeno! Před zveřejněním všem uživatelům jej zkontroluje náš tým."
 
@@ -5338,10 +5298,6 @@ msgstr "Sportoviště nebylo nalezeno nebo nemáte oprávnění ho upravit"
 msgid "Venue photos"
 msgstr "Fotografie sportoviště"
 
-#: src/components/events/CreateEventForm.tsx:635
-msgid "Venue Selection"
-msgstr "Výběr místa"
-
 #: src/components/venues/AddVenueModal.tsx:513
 msgid "Venue Type *"
 msgstr "Typ místa *"
@@ -5351,7 +5307,7 @@ msgstr "Typ místa *"
 msgid "Venues"
 msgstr "Sportoviště"
 
-#: src/components/venues/VenueSelector.tsx:237
+#: src/components/venues/VenueSelector.tsx:245
 #: src/pages/ManageVenuesPage.tsx:61
 msgid "Verified"
 msgstr "Ověřeno"
@@ -5407,7 +5363,7 @@ msgstr "Zobrazit událost: {eventUrl}"
 msgid "Violation of community guidelines"
 msgstr "Porušení pravidel komunity"
 
-#: src/components/events/CreateEventForm.tsx:1178
+#: src/components/events/CreateEventForm.tsx:956
 msgid "Visibility"
 msgstr "Viditelnost"
 
@@ -5440,10 +5396,6 @@ msgstr "Čekací listina"
 #: src/components/weather/WeatherWidget.tsx:98
 msgid "Warm with rain showers"
 msgstr "Teplé s prudeným deštěm"
-
-#: src/components/events/CreateEventForm.tsx:659
-msgid "Warning:"
-msgstr "Varování:"
 
 #: src/pages/UserProfilePage.tsx:901
 msgid "Warning: This action cannot be undone"
@@ -5492,10 +5444,6 @@ msgstr "Vyhrazujeme si právo pozastavit nebo ukončit účty při porušení t�
 #: src/pages/PrivacyPage.tsx:151
 msgid "We share information with trusted third parties who help us operate the platform, such as payment processors, hosting providers, and analytics services."
 msgstr "Údaje sdílíme s důvěryhodnými třetími stranami, které nám pomáhají provozovat platformu, například s poskytovateli platebních, hostingových a analytických služeb."
-
-#: src/components/events/CreateEventForm.tsx:953
-msgid "We'll check for minimum players and decide whether to proceed or cancel the event."
-msgstr "Zkontrolujeme minimální počet hráčů a rozhodneme, zda událost uskutečnit nebo zrušit."
 
 #: src/pages/TOSPage.tsx:277
 msgid "Weather conditions or event cancellations"
@@ -5547,10 +5495,6 @@ msgstr "Kdy"
 msgid "When filtering by {0}, rankings show karma points and activities specifically related to this sport. Only players with recorded skill levels in this sport are included in the rankings."
 msgstr "Při filtrování podle {0} žebříčky zobrazují body karmy a aktivity související přímo s tímto sportem. V žebříčku jsou pouze hráči se zaznamenanou úrovní dovedností v tomto sportu."
 
-#: src/components/events/CreateEventForm.tsx:1079
-msgid "When skill level restrictions are disabled, players of any skill level can join your event. This is great for casual games and welcoming new players to the sport."
-msgstr "Když jsou omezení úrovně vypnuta, mohou se připojit hráči jakékoli úrovně. To je skvělé pro přátelské zápasy a uvítání nových hráčů."
-
 #: src/lib/email/sendCancellationEmail.ts:56
 #: src/lib/email/sendVenueChangeEmail.ts:48
 msgid "When: {when}"
@@ -5568,19 +5512,19 @@ msgstr "Kde: {location}"
 msgid "While we strive to protect your information, no method of transmission over the internet is 100% secure. Please use strong passwords and keep your account credentials confidential."
 msgstr "Přestože se snažíme vaše údaje chránit, žádný způsob přenosu přes internet není stoprocentně bezpečný. Používejte prosím silná hesla a své přihlašovací údaje uchovávejte v tajnosti."
 
+#: src/components/events/CreateEventForm.tsx:954
+msgid "Who can join"
+msgstr "Kdo se může připojit"
+
 #: src/components/events/EventPlayersHeader.tsx:20
 #: src/routes/scenarios.phone-numbers.tsx:374
 msgid "Who's Playing"
 msgstr "Kdo hraje"
 
-#: src/components/venues/VenueSelector.tsx:97
+#: src/components/venues/VenueSelector.tsx:108
 #: src/lib/localizedNames.ts:36
 msgid "WiFi"
 msgstr "Wi-Fi"
-
-#: src/components/events/CreateEventForm.tsx:1132
-msgid "Will be divided by participant count"
-msgstr "Bude rozděleno podle počtu účastníků"
 
 #: src/components/weather/WeatherWidget.tsx:281
 msgid "Wind may affect ball/shuttlecock trajectory"
@@ -5606,7 +5550,7 @@ msgstr "Název pište malými písmeny jako hraj.eu. Pokud možno odkazujte na h
 msgid "Yes I have paid"
 msgstr "Ano, zaplatil(a) jsem"
 
-#: src/components/events/CreateEventForm.tsx:1363
+#: src/components/events/CreateEventForm.tsx:1218
 msgid "Yes, Cancel Event"
 msgstr "Ano, zrušit událost"
 
@@ -5669,7 +5613,7 @@ msgstr "Můžete měnit pouze stav své vlastní platby"
 msgid "You can unblock them in your profile settings."
 msgstr "Hráče můžete odblokovat v nastavení profilu."
 
-#: src/components/events/CreateEventForm.tsx:306
+#: src/components/events/CreateEventForm.tsx:370
 msgid "You can upload a maximum of {MAX_QR_IMAGES} QR code images."
 msgstr "Můžete nahrát maximálně {MAX_QR_IMAGES} obrázků QR kódů."
 

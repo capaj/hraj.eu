@@ -1,11 +1,29 @@
 import { useId, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { msg } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
+import { useLingui } from '@lingui/react'
 import { Link } from '@tanstack/react-router'
 import { Coins, Landmark, HandCoins, X } from 'lucide-react'
+import { i18n } from '~/lib/i18n'
 import { Button } from '../ui/Button'
 
 type PaymentChoice = 'none' | 'manual' | 'fio'
+
+const paymentChoices = {
+  none: { Icon: Coins, label: msg`No advance payment` },
+  manual: { Icon: HandCoins, label: msg`Advance payment on trust` },
+  fio: { Icon: Landmark, label: msg`Advance payment verified by Fio banka` }
+}
+
+function getPaymentChoice(mode: 'manual' | 'fio', requirePayment: boolean): PaymentChoice {
+  if (mode === 'fio') return 'fio'
+  return requirePayment ? 'manual' : 'none'
+}
+
+export function getEventPaymentModeLabel(mode: 'manual' | 'fio', requirePayment: boolean) {
+  return i18n._(paymentChoices[getPaymentChoice(mode, requirePayment)].label)
+}
 
 export function EventPaymentSettings({
   mode,
@@ -24,9 +42,7 @@ export function EventPaymentSettings({
   amountCents?: number
   onChange: (mode: 'manual' | 'fio', requirePayment: boolean) => void
 }) {
-  let currentChoice: PaymentChoice = 'none'
-  if (mode === 'fio') currentChoice = 'fio'
-  else if (requirePayment) currentChoice = 'manual'
+  const currentChoice = getPaymentChoice(mode, requirePayment)
 
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState<PaymentChoice>(currentChoice)
@@ -244,30 +260,12 @@ export function EventPaymentSettings({
 }
 
 function PaymentModeLabel({ choice }: { choice: PaymentChoice }) {
-  if (choice === 'fio')
-    return (
-      <>
-        <Landmark size={17} className="shrink-0" aria-hidden="true" />
-        <span>
-          <Trans>Advance payment verified by Fio banka</Trans>
-        </span>
-      </>
-    )
-  if (choice === 'manual')
-    return (
-      <>
-        <HandCoins size={17} className="shrink-0" aria-hidden="true" />
-        <span>
-          <Trans>Advance payment on trust</Trans>
-        </span>
-      </>
-    )
+  const { i18n } = useLingui()
+  const { Icon, label } = paymentChoices[choice]
   return (
     <>
-      <Coins size={17} className="shrink-0" aria-hidden="true" />
-      <span>
-        <Trans>No advance payment</Trans>
-      </span>
+      <Icon size={17} className="shrink-0" aria-hidden="true" />
+      <span>{i18n._(label)}</span>
     </>
   )
 }

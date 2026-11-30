@@ -11,6 +11,7 @@ test('Maximum players can be cleared and related counts update on commit', async
 }) => {
   await page.goto('/scenarios/participant-capacity')
   await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true')
+  await page.locator('summary').filter({ hasText: /^Účastníci a uzávěrka/ }).click()
   const maximum = page.getByRole('spinbutton', { name: 'Maximální počet hráčů *' })
   const minimum = page.getByRole('slider', { name: 'Minimální počet hráčů *' })
   const ideal = page.getByRole('slider', { name: 'Ideální počet hráčů *' })
@@ -22,7 +23,7 @@ test('Maximum players can be cleared and related counts update on commit', async
   await maximum.press('End')
   await maximum.press('Backspace')
   await expect(maximum).toHaveValue('')
-  await capture('event-player-capacity-editing', maximum.locator('xpath=../..'))
+  await capture('event-player-capacity-editing', maximum.locator('..'))
   await maximum.press('Enter')
   await expect(submitted).toBeEmpty()
 
@@ -74,6 +75,7 @@ test('Reserved spots and early access hours can be replaced with multi-digit num
 }) => {
   await page.goto('/scenarios/participant-capacity')
   await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true')
+  await page.locator('summary').filter({ hasText: /^Účastníci a uzávěrka/ }).click()
   const maximum = page.getByRole('spinbutton', { name: 'Maximální počet hráčů *' })
   const reserved = page.getByRole('spinbutton', { name: 'Rezervovaná místa' })
   const hours = page.getByRole('spinbutton', {
@@ -95,7 +97,8 @@ test('Reserved spots and early access hours can be replaced with multi-digit num
   await expect(submitted).toBeEmpty()
   await reserved.fill('10')
 
-  const totalPrice = page.getByPlaceholder('0', { exact: true })
+  await page.locator('summary').filter({ hasText: /^Platba/ }).click()
+  const totalPrice = page.getByRole('spinbutton', { name: 'Celková cena' })
   await totalPrice.pressSequentially('0.5')
   await expect(totalPrice).toHaveValue('0.5')
   await totalPrice.press('ControlOrMeta+a')
@@ -104,10 +107,9 @@ test('Reserved spots and early access hours can be replaced with multi-digit num
   await totalPrice.pressSequentially('120.5')
   await expect(totalPrice).toHaveValue('120.5')
 
+  await page.locator('summary').filter({ hasText: /^Kdo se může připojit/ }).click()
   await page.getByRole('checkbox', { name: /Povolit soukromý náhled/ }).check()
-  await page.getByRole('combobox').filter({
-    has: page.locator('option', { hasText: 'Stálí hráči' })
-  }).selectOption('regulars')
+  await page.getByRole('combobox', { name: 'Základní skupina' }).selectOption('regulars')
   await hours.fill('2')
   await hours.press('End')
   await hours.press('Backspace')

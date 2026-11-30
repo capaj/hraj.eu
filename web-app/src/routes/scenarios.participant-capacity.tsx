@@ -26,7 +26,7 @@ const venue: Venue = {
   lat: 50.126,
   lng: 14.507,
   type: 'outdoor',
-  sports: ['tennis'],
+  sports: ['volleyball'],
   facilities: [],
   photos: [],
   price: 0,
@@ -37,8 +37,8 @@ const venue: Venue = {
   updatedAt: new Date('2026-10-01')
 }
 const initialData: Partial<CreateEventFormData> = {
-  title: 'Tenis v Letňanech',
-  sport: 'tennis',
+  title: 'Volejbal v Letňanech',
+  sport: 'volleyball',
   venueId: venue.id,
   minParticipants: 2,
   idealParticipants: 2,

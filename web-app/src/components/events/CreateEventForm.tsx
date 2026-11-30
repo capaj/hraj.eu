@@ -2,17 +2,16 @@ import { useQuery } from '@tanstack/react-query'
 import { getFioConnection } from '~/server-functions/fio'
 import { useAuthSession } from '~/lib/auth-client'
 import { fioConnectionQueryKey } from '~/lib/fio/queryKeys'
-import { EventPaymentSettings } from './EventPaymentSettings'
+import { EventPaymentSettings, getEventPaymentModeLabel } from './EventPaymentSettings'
 import { getLocalizedErrorMessage } from '~/lib/errorMessages'
 import { useLingui } from '@lingui/react'
 import { getSkillLevelName, getSportName } from '~/lib/localizedNames'
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useId } from 'react'
 import { Trans } from '@lingui/react/macro'
 import { t, msg, plural } from '@lingui/core/macro'
 import { i18n } from '~/lib/i18n'
 import { Card, CardHeader, CardContent } from '../ui/Card'
 import { Button } from '../ui/Button'
-import { Badge } from '../ui/Badge'
 import { Toggle } from '../ui/Toggle'
 import {
   DropdownMenu,
@@ -27,6 +26,7 @@ import { SportIcon } from '../sports/SportIcon'
 import { ParticipantCapacityFields } from './ParticipantCapacityFields'
 import { SPORTS, SKILL_LEVELS } from '../../lib/constants'
 import {
+  MIN_EVENT_PLAYERS,
   normalizeEventParticipantLimits,
   type EventParticipantLimits
 } from '../../utils/eventParticipantLimits'
@@ -35,22 +35,43 @@ import { getCoreGroups } from '~/server-functions/getCoreGroups'
 import { uploadEventQrImages } from '~/server-functions/uploadEventQrImages'
 import { Venue, type SkillLevel } from '../../types'
 import { eventT } from '../../../drizzle/schema'
-import {
-  MapPin,
-  Calendar,
-  Users,
-  Euro,
-  FileText,
-  Info,
-  Shield,
-  AlertTriangle,
-  Image as ImageIcon,
-  X,
-  ChevronDown
-} from 'lucide-react'
+import { AlertTriangle, ChevronDown, X } from 'lucide-react'
 
 const MAX_QR_IMAGES = 10
+const DURATION_PRESETS = [60, 90, 120]
+const FIELD_LABEL = 'mb-1.5 block text-sm font-medium text-gray-700'
+const FORM_INPUT = 'min-w-0 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-transparent focus:ring-2 focus:ring-primary-500'
 
+function EventFormSection({
+  title,
+  preview,
+  children
+}: {
+  title: React.ReactNode
+  preview?: string
+  children: React.ReactNode
+}) {
+  return (
+    <details
+      className="group/section rounded-lg border border-gray-200 bg-white open:border-primary-200"
+      onInvalid={(event) => {
+        // Open before the browser focuses the invalid control.
+        event.currentTarget.open = true
+      }}
+    >
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-3 py-2.5 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-primary-600 [&::-webkit-details-marker]:hidden">
+        <span className="min-w-0">
+          <span className="block text-sm font-semibold text-gray-900">{title}</span>
+          {preview && <span className="mt-0.5 block text-sm text-gray-600">{preview}</span>}
+        </span>
+        <ChevronDown size={18} aria-hidden="true" className="shrink-0 text-gray-500 group-open/section:rotate-180" />
+      </summary>
+      <div className="space-y-4 border-t border-gray-100 px-3 py-4 sm:px-4">
+        {children}
+      </div>
+    </details>
+  )
+}
 // Merges existing and incoming URLs, preserving existing order and ignoring incoming duplicates.
 function mergeQrCodeImageUrls(existing: string[], incoming: string[], limit: number): string[] {
   const next = [...existing, ...incoming]
@@ -146,6 +167,7 @@ export const CreateEventForm: React.FC<CreateEventFormProps> = ({
   isEdit = !!initialData
 }) => {
   useLingui()
+  const formId = useId()
   const session = useAuthSession()
   const userId = session.data?.user?.id
   const fio = useQuery({
@@ -204,6 +226,7 @@ export const CreateEventForm: React.FC<CreateEventFormProps> = ({
     : calculatedPaymentAmountCents
 
   const [showAddVenueModal, setShowAddVenueModal] = useState(false)
+  const [showCustomDuration, setShowCustomDuration] = useState(false)
   const [showCancelConfirm, setShowCancelConfirm] = useState(false)
   const [cancellationReason, setCancellationReason] = useState('')
   const [isCancellingEvent, setIsCancellingEvent] = useState(false)
@@ -438,7 +461,7 @@ export const CreateEventForm: React.FC<CreateEventFormProps> = ({
   const handleVenueSelect = (venueId: string) => {
     handleChange('venueId', venueId)
     const selectedVenue = venues.find((v) => v.id === venueId)
-    if (selectedVenue?.currency) {
+    if (selectedVenue?.currency && !paymentSettingsLocked && formData.paymentMode !== 'fio') {
       handleChange('currency', selectedVenue.currency)
     }
   }
@@ -557,210 +580,493 @@ export const CreateEventForm: React.FC<CreateEventFormProps> = ({
     return perPlayer
   }
 
-  const getSkillLevelBadgeVariant = (level: SkillLevel) => {
-    switch (level) {
-      case 'beginner':
-        return 'success' as const
-      case 'intermediate':
-        return 'warning' as const
-      case 'advanced':
-        return 'error' as const
-      default:
-        return 'default' as const
-    }
-  }
-
-  const getSkillLevelDescription = (levels: SkillLevel[]) => {
-    if (levels.length === 3) {
-      return i18n._(msg`All skill levels welcome`)
-    } else if (levels.length === 2) {
-      const levelNames = new Intl.ListFormat(i18n.locale, { type: 'conjunction' })
-        .format(levels.map(getSkillLevelName))
-      return t(i18n)`${levelNames} players only`
-    } else {
-      const levelName = getSkillLevelName(levels[0])
-      return t(i18n)`${levelName} players only`
-    }
-  }
-
-  const _selectedVenue = venues.find((v) => v.id === formData.venueId)
+  const selectedVenue = venues.find((venue) => venue.id === formData.venueId)
+  const selectedSport = SPORTS.find((sport) => sport.id === formData.sport)
   const cancellationTotalMinutes =
     formData.cancellationHours * 60 + formData.cancellationMinutes
-  const cancellationSliderValue = Math.min(
-    1440,
-    Math.max(15, cancellationTotalMinutes)
-  )
-  const endTimeLabel = getEndTimeLabel()
-  const perPlayerCost = getPerPlayerCost()
-  const durationPresets = [60, 90, 120]
+  const cancellationSliderValue = Math.min(1440, Math.max(15, cancellationTotalMinutes))
   const cancellationTimeParts = getTotalCancellationParts()
   const cancellationTimeInline = cancellationTimeParts.secondary
     ? `${cancellationTimeParts.primary} ${cancellationTimeParts.secondary}`
     : cancellationTimeParts.primary
   const cancellationDeadlineTime = getCancellationDeadlineTimeLabel()
-  const selectedSport = SPORTS.find((sport) => sport.id === formData.sport)
+  const endTimeLabel = getEndTimeLabel()
+  const perPlayerCost = getPerPlayerCost()
+  const isDurationPreset = DURATION_PRESETS.includes(formData.duration)
+
+  const minimumPlayers = formData.minParticipants
+  const idealPlayers = formData.idealParticipants
+  const reservedSpots = Number(formData.reservedParticipants)
+  const playerSettings = [
+    t(i18n)`Min. ${minimumPlayers} · Ideal ${idealPlayers}`,
+    cancellationDeadlineTime
+      ? t(i18n)`Deadline at ${cancellationDeadlineTime}`
+      : t(i18n)`Check ${cancellationTimeInline} before start`
+  ]
+  if (reservedSpots > 0) {
+    playerSettings.push(t(i18n)`${reservedSpots} reserved`)
+  }
+
+  const paymentMode = formData.paymentMode ?? 'manual'
+  const requiresAdvancePayment = paymentMode === 'fio' || formData.requirePayment
+  const paymentLabel = getEventPaymentModeLabel(paymentMode, formData.requirePayment ?? false)
+  const totalPrice = formData.price
+  const priceLabel = totalPrice === '' || totalPrice == null
+    ? i18n._(msg`No price set`)
+    : `${i18n.number(totalPrice)} ${formData.currency}`
+  const joinSettings = [
+    formData.isPublic ? i18n._(msg`Public`) : i18n._(msg`Invite only`),
+    formData.requireSkillLevel
+      ? new Intl.ListFormat(i18n.locale).format(formData.allowedSkillLevels.map(getSkillLevelName))
+      : i18n._(msg`Open to All Skill Levels`)
+  ]
+  if (formData.enableCoreGroup) {
+    const groupName = coreGroups.find((group) => group.id === formData.coreGroupId)?.name
+    joinSettings.push(groupName ? t(i18n)`Early access for ${groupName}` : i18n._(msg`Early access`))
+  }
 
   return (
     <>
-      <Card className="max-w-4xl mx-auto animate-slide-up">
-        <CardHeader>
-          <h2 className="text-2xl font-bold text-gray-900">
+      <Card className="mx-auto max-w-3xl animate-slide-up">
+        <CardHeader className="px-4 sm:px-6">
+          <h2 id={`${formId}-heading`} className="text-2xl font-bold text-gray-900">
             {isEdit ? <Trans>Edit Event</Trans> : <Trans>Create New Event</Trans>}
           </h2>
-          <p className="text-gray-600">
-            {isEdit
-              ? <Trans>Update the details of your event</Trans>
-              : <Trans>Fill in the details to organize your next game</Trans>}
-          </p>
         </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Sport Selection */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                <Trans>Sport *</Trans>
-              </label>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    aria-required="true"
-                    aria-invalid={!formData.sport}
-                    className="flex w-full items-center justify-between rounded-lg border border-gray-300 px-3 py-2 text-left focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                  >
-                    {selectedSport ? (
-                      <span className="flex items-center gap-2 text-gray-900">
-                        <SportIcon
-                          sport={selectedSport.id}
-                          size={18}
-                          className="text-primary-600"
-                        />
-                        {getSportName(selectedSport.id)}
-                      </span>
-                    ) : (
-                      <span className="text-gray-500">
-                        <Trans>Select a sport</Trans>
-                      </span>
-                    )}
-                    <ChevronDown size={16} className="text-gray-500" />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  align="start"
-                  className="max-h-80 w-80 max-w-[calc(100vw-2rem)]"
-                >
-                  <DropdownMenuRadioGroup
-                    value={formData.sport}
-                    onValueChange={(sport) => handleChange('sport', sport)}
-                  >
-                    {SPORTS.map((sport) => (
-                      <DropdownMenuRadioItem
-                        key={sport.id}
-                        value={sport.id}
-                        className="gap-2 px-3 py-2"
-                      >
-                        <SportIcon
-                          sport={sport.id}
-                          size={18}
-                          className="size-[18px] text-primary-600"
-                        />
-                        {getSportName(sport.id)}
-                      </DropdownMenuRadioItem>
-                    ))}
-                  </DropdownMenuRadioGroup>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-
-            {/* Venue Selection */}
+        <CardContent className="px-4 sm:px-6">
+          <form onSubmit={handleSubmit} aria-labelledby={`${formId}-heading`} className="space-y-5">
             <div className="space-y-4">
-              <div className="flex items-center justify-between flex-wrap gap-2">
-                <h3 className="text-lg font-semibold text-gray-900 flex items-center">
-                  <MapPin size={20} className="mr-2" />
-                  <Trans>Venue Selection</Trans>
-                </h3>
-                {formData.sport && (
-                  <div className="bg-blue-50 border border-blue-200 rounded-lg px-3 py-1.5">
-                    <span className="text-sm text-blue-800">
-                      <Trans>Showing venues that support</Trans>{' '}
-                      <strong>
-                        {getSportName(formData.sport)}
-                      </strong>
-                    </span>
-                  </div>
-                )}
+              <div>
+                <label id={`${formId}-sport`} className={FIELD_LABEL}>
+                  <Trans>Sport *</Trans>
+                </label>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      type="button"
+                      aria-labelledby={`${formId}-sport ${formId}-selected-sport`}
+                      aria-required="true"
+                      aria-invalid={!selectedSport}
+                      className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-gray-300 px-3 py-2 text-left focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    >
+                      <span id={`${formId}-selected-sport`} className="flex items-center gap-2 text-gray-900">
+                        {selectedSport ? (
+                          <>
+                            <SportIcon sport={selectedSport.id} size={18} className="text-primary-600" />
+                            {getSportName(selectedSport.id)}
+                          </>
+                        ) : (
+                          <span className="text-gray-500"><Trans>Select a sport</Trans></span>
+                        )}
+                      </span>
+                      <ChevronDown size={16} aria-hidden="true" className="text-gray-500" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" className="max-h-80 w-80 max-w-[calc(100vw-2rem)]">
+                    <DropdownMenuRadioGroup
+                      value={formData.sport}
+                      onValueChange={(sport) => handleChange('sport', sport)}
+                    >
+                      {SPORTS.map((sport) => (
+                        <DropdownMenuRadioItem key={sport.id} value={sport.id} className="gap-2 px-3 py-2">
+                          <SportIcon sport={sport.id} className="size-[18px] text-primary-600" />
+                          {getSportName(sport.id)}
+                        </DropdownMenuRadioItem>
+                      ))}
+                    </DropdownMenuRadioGroup>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
 
-              {formData.sport &&
-                _selectedVenue &&
-                !_selectedVenue.sports.includes(formData.sport) && (
-                  <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
-                    <div className="flex items-start">
-                      <AlertTriangle
-                        size={16}
-                        className="text-amber-600 mr-2 mt-0.5 flex-shrink-0"
+              <fieldset className="min-w-0">
+                <legend className={FIELD_LABEL}><Trans>Venue *</Trans></legend>
+                {isLoadingVenues ? (
+                  <p className="text-sm text-gray-500"><Trans>Loading venues...</Trans></p>
+                ) : (
+                  <VenueSelector
+                    venues={venues}
+                    selectedVenueId={formData.venueId}
+                    onVenueSelect={handleVenueSelect}
+                    onAddVenue={() => setShowAddVenueModal(true)}
+                    sportFilter={formData.sport}
+                  />
+                )}
+                {formData.sport && selectedVenue && !selectedVenue.sports.includes(formData.sport) && (
+                  <p className="mt-2 flex items-start gap-2 rounded-lg bg-amber-50 p-2.5 text-sm text-amber-800">
+                    <AlertTriangle size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
+                    <span>
+                      <Trans>The selected venue</Trans>{' '}
+                      <strong>{selectedVenue.name}</strong> <Trans>does not support</Trans>{' '}
+                      <strong>{getSportName(formData.sport)}</strong>.{' '}
+                      <Trans>Please select a different sport or choose a different venue.</Trans>
+                    </span>
+                  </p>
+                )}
+              </fieldset>
+
+              <div>
+                <label htmlFor={`${formId}-title`} className={FIELD_LABEL}>
+                  <Trans>Event Title *</Trans>
+                </label>
+                <input
+                  id={`${formId}-title`}
+                  type="text"
+                  required
+                  value={formData.title}
+                  onChange={(event) => handleChange('title', event.currentTarget.value)}
+                  className={FORM_INPUT}
+                  placeholder={i18n._(msg`Sunday Football at the Park`)}
+                />
+              </div>
+
+              <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3">
+                <div className="min-w-0">
+                  <label htmlFor={`${formId}-date`} className={FIELD_LABEL}><Trans>Date *</Trans></label>
+                  <input
+                    id={`${formId}-date`}
+                    type="date"
+                    required
+                    value={formData.date}
+                    onChange={(event) => handleChange('date', event.currentTarget.value)}
+                    min={new Date().toISOString().split('T')[0]}
+                    className={FORM_INPUT}
+                  />
+                </div>
+                <div className="min-w-0">
+                  <label htmlFor={`${formId}-time`} className={FIELD_LABEL}><Trans>Start Time *</Trans></label>
+                  <input
+                    id={`${formId}-time`}
+                    type="time"
+                    required
+                    value={formData.startTime}
+                    onChange={(event) => handleChange('startTime', event.currentTarget.value)}
+                    className={FORM_INPUT}
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                <fieldset className="min-w-0">
+                  <legend className={FIELD_LABEL}><Trans>Duration (minutes)</Trans></legend>
+                  <div className="flex flex-wrap gap-2">
+                    {DURATION_PRESETS.map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        aria-pressed={formData.duration === preset}
+                        onClick={() => {
+                          handleChange('duration', preset)
+                          setShowCustomDuration(false)
+                        }}
+                        className="min-h-10 rounded-lg border border-gray-300 px-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-primary-600 aria-pressed:border-primary-600 aria-pressed:bg-primary-50 aria-pressed:text-primary-800"
+                      >
+                        <Trans>{preset} min</Trans>
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      aria-expanded={showCustomDuration}
+                      aria-controls={showCustomDuration ? `${formId}-custom-duration` : undefined}
+                      onClick={() => setShowCustomDuration(!showCustomDuration)}
+                      className="min-h-10 rounded-lg border border-gray-300 px-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-primary-600 aria-expanded:border-primary-600 aria-expanded:bg-primary-50"
+                    >
+                      {isDurationPreset ? <Trans>Custom</Trans> : <Trans>{formData.duration} min</Trans>}
+                    </button>
+                  </div>
+                  {showCustomDuration && (
+                    <div id={`${formId}-custom-duration`} className="mt-2 rounded-lg bg-gray-50 p-3">
+                      <label htmlFor={`${formId}-duration`} className="text-sm font-medium text-gray-700">
+                        <Trans>Duration (minutes)</Trans>
+                        <span className="ml-2 font-semibold">{formData.duration}</span>
+                      </label>
+                      <input
+                        id={`${formId}-duration`}
+                        type="range"
+                        value={formData.duration}
+                        onChange={(event) => handleChange('duration', event.currentTarget.valueAsNumber)}
+                        min={30}
+                        max={180}
+                        step={10}
+                        className="mt-2 h-2 w-full cursor-pointer appearance-none rounded-lg bg-gray-200 accent-primary-600"
                       />
-                      <div className="text-sm text-amber-800">
-                        <strong><Trans>Warning:</Trans></strong> <Trans>The selected venue</Trans>{' '}
-                        <strong>{_selectedVenue.name}</strong> <Trans>does not support</Trans>{' '}
-                        <strong>
-                          {getSportName(formData.sport)}
-                        </strong>
-                        . <Trans>Please select a different sport or choose a different venue.</Trans>
+                    </div>
+                  )}
+                  {endTimeLabel && <p className="mt-1.5 text-xs text-gray-600"><Trans>Ends at {endTimeLabel}</Trans></p>}
+                </fieldset>
+
+                <div>
+                  <label htmlFor={`${formId}-maximum`} className={FIELD_LABEL}><Trans>Maximum Players *</Trans></label>
+                  <input
+                    id={`${formId}-maximum`}
+                    type="number"
+                    required
+                    min={MIN_EVENT_PLAYERS}
+                    step={1}
+                    value={formData.maxParticipantsInput}
+                    onChange={(event) => handleChange('maxParticipantsInput', event.currentTarget.value)}
+                    onBlur={({ currentTarget }) => {
+                      const maxParticipants = currentTarget.valueAsNumber
+                      if (currentTarget.validity.valid && maxParticipants !== formData.maxParticipants) {
+                        handleParticipantLimitsChange(normalizeEventParticipantLimits({ ...formData, maxParticipants }))
+                      }
+                    }}
+                    aria-describedby={`${formId}-waitlist`}
+                    className={FORM_INPUT}
+                  />
+                  <p id={`${formId}-waitlist`} className="mt-1.5 text-xs text-gray-600">
+                    <Trans>Any extra players will be put on a waitlist</Trans>
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <EventFormSection title={formData.gameRules?.trim() ? <Trans>Game rules</Trans> : <Trans>Add game rules</Trans>}>
+                <textarea
+                  aria-label={i18n._(msg`Game rules`)}
+                  value={formData.gameRules}
+                  onChange={(event) => handleChange('gameRules', event.currentTarget.value)}
+                  rows={3}
+                  className={FORM_INPUT}
+                  placeholder={i18n._(msg`No slide tackles, bring light/dark shirt, call your own fouls...`)}
+                />
+              </EventFormSection>
+
+              <EventFormSection title={<Trans>Players &amp; cancellation</Trans>} preview={playerSettings.join(' · ')}>
+                <ParticipantCapacityFields value={formData} onChange={handleParticipantLimitsChange} />
+                <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+                  <div>
+                    <label htmlFor={`${formId}-reserved`} className={FIELD_LABEL}><Trans>Reserved spots</Trans></label>
+                    <input
+                      id={`${formId}-reserved`}
+                      type="number"
+                      value={formData.reservedParticipants}
+                      onChange={(event) => handleChange('reservedParticipants', event.currentTarget.value)}
+                      min={0}
+                      max={formData.maxParticipants - 1}
+                      className={FORM_INPUT}
+                    />
+                  </div>
+                  <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <label htmlFor={`${formId}-cutoff`} className="text-sm font-medium text-gray-700">
+                        <Trans>Cancellation Deadline *</Trans>
+                      </label>
+                      <span className="shrink-0 text-sm font-semibold text-gray-900">{cancellationTimeInline}</span>
+                    </div>
+                    <input
+                      id={`${formId}-cutoff`}
+                      type="range"
+                      min={15}
+                      max={1440}
+                      step={15}
+                      value={cancellationSliderValue}
+                      onChange={(event) => {
+                        const total = event.currentTarget.valueAsNumber
+                        handleChange('cancellationHours', Math.floor(total / 60))
+                        handleChange('cancellationMinutes', total % 60)
+                      }}
+                      className="mt-2 h-2 w-full cursor-pointer appearance-none rounded-lg bg-gray-200 accent-primary-600"
+                    />
+                    {cancellationDeadlineTime && (
+                      <p className="mt-2 text-xs text-gray-600">
+                        <Trans>Deadline:</Trans> {cancellationDeadlineTime}
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <p className="text-xs text-gray-600">
+                  <Trans>
+                    If fewer than the minimum number of players join by the
+                    cancellation deadline, the event will be automatically cancelled
+                    and all participants will be notified.
+                  </Trans>
+                </p>
+              </EventFormSection>
+
+              <EventFormSection title={<Trans>Payment</Trans>} preview={`${priceLabel} · ${paymentLabel}`}>
+                <div className="grid grid-cols-2 items-start gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,2fr)]">
+                  <div className="min-w-0">
+                    <label htmlFor={`${formId}-price`} className={FIELD_LABEL}><Trans>Total Price</Trans></label>
+                    <input
+                      id={`${formId}-price`}
+                      type="number"
+                      disabled={paymentSettingsLocked}
+                      required={requiresAdvancePayment}
+                      value={formData.price}
+                      onChange={(event) => {
+                        const value = event.currentTarget.value
+                        handleChange('price', value ? Number(value) : '')
+                      }}
+                      min={requiresAdvancePayment ? 0.5 : 0}
+                      step={0.5}
+                      className={FORM_INPUT}
+                      placeholder="0"
+                    />
+                    {perPlayerCost && (
+                      <p className="mt-1.5 text-xs text-gray-600">
+                        <Trans>~{perPlayerCost.toFixed(2)} {formData.currency} per player (based on ideal players)</Trans>
+                      </p>
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <label htmlFor={`${formId}-currency`} className={FIELD_LABEL}><Trans>Currency</Trans></label>
+                    <select
+                      id={`${formId}-currency`}
+                      disabled={paymentSettingsLocked || paymentMode === 'fio'}
+                      value={formData.currency}
+                      onChange={(event) => handleChange('currency', event.currentTarget.value)}
+                      className={FORM_INPUT}
+                    >
+                      <option value="CZK">CZK (Kč)</option>
+                      <option value="EUR">EUR (€)</option>
+                      <option value="USD">USD ($)</option>
+                    </select>
+                  </div>
+                  <div className="col-span-2 sm:col-span-1">
+                    <label htmlFor={`${formId}-payment-details`} className={FIELD_LABEL}><Trans>Payment Details</Trans></label>
+                    <input
+                      id={`${formId}-payment-details`}
+                      type="text"
+                      value={formData.paymentDetails}
+                      onChange={(event) => handleChange('paymentDetails', event.currentTarget.value)}
+                      className={FORM_INPUT}
+                      placeholder={i18n._(msg`Revolut: @username or cash on spot`)}
+                    />
+                  </div>
+                </div>
+                <EventPaymentSettings
+                  mode={paymentMode}
+                  requirePayment={formData.requirePayment ?? false}
+                  disabled={paymentSettingsLocked}
+                  currency={formData.currency}
+                  fioConnected={!!fio.data?.connected}
+                  amountCents={paymentAmountCents}
+                  onChange={(paymentMode, requirePayment) => setFormData((previous) => ({
+                    ...previous,
+                    paymentMode,
+                    requirePayment,
+                    ...(paymentMode === 'fio' ? { currency: 'CZK' } : {})
+                  }))}
+                />
+              </EventFormSection>
+
+              <EventFormSection title={<Trans>Who can join</Trans>} preview={joinSettings.join(' · ')}>
+                <fieldset>
+                  <legend className={FIELD_LABEL}><Trans>Visibility</Trans></legend>
+                  <div className="flex flex-wrap gap-x-4 gap-y-2">
+                    <label className="flex items-center gap-2 text-sm text-gray-700">
+                      <input
+                        type="radio"
+                        name="visibility"
+                        checked={formData.isPublic}
+                        onChange={() => handleChange('isPublic', true)}
+                        className="text-primary-600 focus:ring-primary-500"
+                      />
+                      <Trans>Public (discoverable by everyone)</Trans>
+                    </label>
+                    <label className="flex items-center gap-2 text-sm text-gray-700">
+                      <input
+                        type="radio"
+                        name="visibility"
+                        checked={!formData.isPublic}
+                        onChange={() => handleChange('isPublic', false)}
+                        className="text-primary-600 focus:ring-primary-500"
+                      />
+                      <Trans>Private (invite-only)</Trans>
+                    </label>
+                  </div>
+                </fieldset>
+
+                <div className="space-y-2">
+                  <Toggle
+                    checked={formData.requireSkillLevel}
+                    onChange={(checked) => handleChange('requireSkillLevel', checked)}
+                  >
+                    <Trans>Enforce skill level restrictions</Trans>
+                  </Toggle>
+                  {formData.requireSkillLevel && (
+                    <div className="flex flex-wrap gap-2">
+                      {SKILL_LEVELS.map(({ id }) => {
+                        const checked = formData.allowedSkillLevels.includes(id)
+                        return (
+                          <label key={id} className="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-700 has-checked:border-primary-400 has-checked:bg-primary-50">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => handleSkillLevelToggle(id)}
+                              disabled={checked && formData.allowedSkillLevels.length === 1}
+                              className="rounded text-primary-600 focus:ring-primary-500"
+                            />
+                            {getSkillLevelName(id)}
+                          </label>
+                        )
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-3 border-t border-gray-100 pt-3">
+                  <h3 className="text-sm font-semibold text-gray-900"><Trans>Core Group Early Access</Trans></h3>
+                  <label className="flex items-start gap-2 text-sm text-gray-700">
+                    <input
+                      type="checkbox"
+                      checked={formData.enableCoreGroup}
+                      onChange={(event) => handleChange('enableCoreGroup', event.currentTarget.checked)}
+                      className="mt-0.5 text-primary-600 focus:ring-primary-500"
+                    />
+                    <Trans>Enable private preview for selected users before public visibility</Trans>
+                  </label>
+
+                  {formData.enableCoreGroup && (
+                    <div className="grid gap-3 rounded-lg bg-gray-50 p-3 sm:grid-cols-2">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+                          <label htmlFor={`${formId}-core-group`} className={FIELD_LABEL}>
+                            <Trans>Core group</Trans>
+                          </label>
+                          <a href="/manage-core-groups" className="mb-1.5 text-sm text-primary-700 hover:underline">
+                            <Trans>Manage groups</Trans>
+                          </a>
+                        </div>
+                        <select
+                          id={`${formId}-core-group`}
+                          required
+                          value={formData.coreGroupId}
+                          onChange={(event) => handleChange('coreGroupId', event.currentTarget.value)}
+                          className={FORM_INPUT}
+                        >
+                          <option value=""><Trans>Select a core group</Trans></option>
+                          {coreGroups.map((group) => (
+                            <option key={group.id} value={group.id}>{group.name}</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label htmlFor={`${formId}-access-hours`} className={FIELD_LABEL}>
+                          <Trans>Early access duration from now (hours)</Trans>
+                        </label>
+                        <input
+                          id={`${formId}-access-hours`}
+                          type="number"
+                          min={2}
+                          max={24 * 14}
+                          required
+                          value={formData.coreGroupExclusiveHours}
+                          onChange={(event) => handleChange('coreGroupExclusiveHours', event.currentTarget.value)}
+                          className={FORM_INPUT}
+                        />
+                        <p className="mt-1.5 text-xs text-gray-600">
+                          <Trans>Set from 2 hours up to 14 days (336 hours), counted from now.</Trans>
+                        </p>
                       </div>
                     </div>
-                  </div>
-                )}
+                  )}
+                </div>
+              </EventFormSection>
 
-              {isLoadingVenues ? (
-                <div className="text-gray-500"><Trans>Loading venues...</Trans></div>
-              ) : (
-                <VenueSelector
-                  venues={venues}
-                  selectedVenueId={formData.venueId}
-                  onVenueSelect={handleVenueSelect}
-                  onAddVenue={() => setShowAddVenueModal(true)}
-                  sportFilter={formData.sport}
-                />
-              )}
-            </div>
-
-            {/* Basic Info */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                <Trans>Event Title *</Trans>
-              </label>
-              <input
-                type="text"
-                required
-                value={formData.title}
-                onChange={(e) => handleChange('title', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                placeholder={i18n._(msg`Sunday Football at the Park`)}
-              />
-            </div>
-
-            {/* Game Rules - Moved to replace Description */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-gray-900 flex items-center">
-                <FileText size={20} className="mr-2" />
-                <Trans>Game Rules (Optional)</Trans>
-              </h3>
-              <textarea
-                value={formData.gameRules}
-                onChange={(e) => handleChange('gameRules', e.target.value)}
-                rows={3}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                placeholder={i18n._(msg`No slide tackles, bring light/dark shirt, call your own fouls...`)}
-              />
-            </div>
-
-            {isEdit && (
-              <div className="space-y-4">
-                <h3 className="text-lg font-semibold text-gray-900 flex items-center">
-                  <ImageIcon size={20} className="mr-2" />
-                  <Trans>QR Codes</Trans>
-                </h3>
+              {isEdit && (
+                <EventFormSection title={<Trans>QR Codes</Trans>}>
                 <p className="text-sm text-gray-600">
                   <Trans>
                     Upload QR code images for check-in, payment, or event info.
@@ -769,7 +1075,7 @@ export const CreateEventForm: React.FC<CreateEventFormProps> = ({
                 <div className="flex flex-wrap items-center gap-3">
                   <input
                     type="file"
-                    id="qr-code-upload"
+                    id={`${formId}-qr-upload`}
                     accept="image/*"
                     multiple
                     onChange={handleQrCodeUpload}
@@ -777,7 +1083,7 @@ export const CreateEventForm: React.FC<CreateEventFormProps> = ({
                     className="hidden"
                   />
                   <label
-                    htmlFor="qr-code-upload"
+                    htmlFor={`${formId}-qr-upload`}
                     className={`inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 cursor-pointer ${
                       isUploadingQrCodes ? 'opacity-50 cursor-not-allowed' : ''
                     }`}
@@ -821,527 +1127,27 @@ export const CreateEventForm: React.FC<CreateEventFormProps> = ({
                     <Trans>No QR codes uploaded yet.</Trans>
                   </p>
                 )}
-              </div>
-            )}
-
-            {/* Date & Time */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-gray-900 flex items-center">
-                <Calendar size={20} className="mr-2" />
-                <Trans>Date & Time</Trans>
-              </h3>
-
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    <Trans>Date *</Trans>
-                  </label>
-                  <input
-                    type="date"
-                    required
-                    value={formData.date}
-                    onChange={(e) => handleChange('date', e.target.value)}
-                    min={new Date().toISOString().split('T')[0]}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    <Trans>Start Time *</Trans>
-                  </label>
-                  <input
-                    type="time"
-                    required
-                    value={formData.startTime}
-                    onChange={(e) => handleChange('startTime', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                  />
-                </div>
-                <div className="md:col-span-2">
-                  <div className="flex items-center justify-between">
-                    <label
-                      htmlFor="durationRange"
-                      className="block text-sm font-medium text-gray-700"
-                    >
-                      <Trans>Duration (minutes)</Trans>
-                    </label>
-                    <span className="text-sm font-semibold text-gray-900">
-                      <Trans>{formData.duration} min</Trans>
-                    </span>
-                  </div>
-                  <input
-                    id="durationRange"
-                    type="range"
-                    value={formData.duration}
-                    onChange={(e) =>
-                      handleChange('duration', parseInt(e.target.value, 10))
-                    }
-                    min="30"
-                    max="180"
-                    step="10"
-                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary-600 mt-3"
-                  />
-                  <div className="flex justify-between text-xs text-gray-500 mt-1">
-                    <span><Trans>30m</Trans></span>
-                    <span><Trans>60m</Trans></span>
-                    <span><Trans>120m</Trans></span>
-                    <span><Trans>180m</Trans></span>
-                  </div>
-                  {endTimeLabel && (
-                    <p className="text-xs text-gray-500 mt-1">
-                      <Trans>Ends at {endTimeLabel}</Trans>
-                    </p>
-                  )}
-
-                </div>
-                <div>
-                  <label
-                    htmlFor="reservedParticipants"
-                    className="block text-sm font-medium text-gray-700 mb-2"
-                  >
-                    <Trans>Reserved spots</Trans>
-                  </label>
-                  <input
-                    id="reservedParticipants"
-                    type="number"
-                    value={formData.reservedParticipants}
-                    onChange={(event) =>
-                      handleChange('reservedParticipants', event.currentTarget.value)
-                    }
-                    min={0}
-                    max={formData.maxParticipants - 1}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                  />
-                  <p className="text-xs text-gray-500 mt-1">
-                    <Trans>+X participants reserved</Trans>
-                  </p>
-                </div>
-              </div>
+                </EventFormSection>
+              )}
             </div>
 
-            {/* Participants */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-gray-900 flex items-center">
-                <Users size={20} className="mr-2" />
-                <Trans>Participants</Trans>
-              </h3>
-
-              <ParticipantCapacityFields
-                value={formData}
-                maxParticipantsInput={formData.maxParticipantsInput}
-                onMaxParticipantsInputChange={(value) =>
-                  handleChange('maxParticipantsInput', value)
-                }
-                onChange={handleParticipantLimitsChange}
-              />
-
-              {/* Cancellation Timing */}
-              <div className="space-y-3">
-                <label className="block text-sm font-medium text-gray-700">
-                  <Trans>Cancellation Deadline *</Trans>
-                </label>
-                <p className="text-sm text-gray-600 mb-3">
-                  <Trans>How long before the event should we check if there are enough
-                    players?</Trans>
-                </p>
-
-                <div className="w-full rounded-lg border border-gray-200 bg-gray-50 p-4">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium text-gray-700">
-                      <Trans>Deadline</Trans>
-                    </span>
-                    <div className="text-right text-gray-900">
-                      <div className="text-lg font-semibold leading-tight">
-                        {cancellationTimeParts.primary}
-                      </div>
-                      <div className="text-sm text-gray-600 min-h-[1.25rem]">
-                        {cancellationTimeParts.secondary}
-                      </div>
-                    </div>
-                  </div>
-                  <input
-                    type="range"
-                    min="15"
-                    max="1440"
-                    step="15"
-                    value={cancellationSliderValue}
-                    onChange={(e) => {
-                      const total = parseInt(e.target.value, 10)
-                      const hours = Math.floor(total / 60)
-                      const minutes = total % 60
-                      handleChange('cancellationHours', hours)
-                      handleChange('cancellationMinutes', minutes)
-                    }}
-                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary-600 mt-3"
-                  />
-                  <div className="flex justify-between text-xs text-gray-500 mt-1">
-                    <span>15m</span>
-                    <span>6h</span>
-                    <span>12h</span>
-                    <span>24h</span>
-                  </div>
-                </div>
-
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                  <div className="flex items-start">
-                    <Info
-                      size={16}
-                      className="text-blue-600 mr-2 mt-0.5 flex-shrink-0"
-                    />
-                    <div className="text-sm text-blue-800">
-                      <strong><Trans>Deadline:</Trans></strong>{' '}
-                      {cancellationDeadlineTime ||
-                        <Trans>{cancellationTimeInline} before the event starts</Trans>}
-                      {formData.date && formData.startTime && (
-                        <div className="mt-1 text-blue-700">
-                          <Trans>We'll check for minimum players and decide whether to
-                            proceed or cancel the event.</Trans>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Skill Level Restrictions */}
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h4 className="text-md font-semibold text-gray-900 flex items-center">
-                  <Shield size={18} className="mr-2 text-primary-600" />
-                  <Trans>Skill Level Requirements</Trans>
-                </h4>
-                <Toggle
-                  checked={formData.requireSkillLevel}
-                  onChange={(checked) =>
-                    handleChange('requireSkillLevel', checked)
-                  }
+            <div className="flex flex-wrap justify-end gap-3 border-t border-gray-200 pt-4">
+              {initialData && onCancelEvent && (
+                <Button
+                  type="button"
+                  variant="danger"
+                  className="mr-auto"
+                  onClick={() => setShowCancelConfirm(true)}
                 >
-                  <Trans>Enforce skill level restrictions</Trans>
-                </Toggle>
-              </div>
-
-              {formData.requireSkillLevel ? (
-                <div className="space-y-4">
-                  <p className="text-sm text-gray-600">
-                    <Trans>
-                      Select which skill levels are allowed to join this event.
-                      Only players with these skill levels in {formData.sport
-                        ? getSportName(formData.sport)
-                        : 'the selected sport'} will be able to join.
-                    </Trans>
-                  </p>
-
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    {SKILL_LEVELS.map((level) => {
-                      const lvl = level.id as SkillLevel
-                      const isSelected =
-                        formData.allowedSkillLevels.includes(lvl)
-                      const isOnlySelected =
-                        formData.allowedSkillLevels.length === 1 && isSelected
-
-                      return (
-                        <label
-                          key={level.id}
-                          className={`flex items-center p-4 border rounded-lg cursor-pointer transition-all ${isSelected
-                            ? 'border-primary-500 bg-primary-50'
-                            : 'border-gray-200 hover:border-gray-300'
-                            } ${isOnlySelected ? 'opacity-75' : ''}`}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={isSelected}
-                            onChange={() => handleSkillLevelToggle(lvl)}
-                            disabled={isOnlySelected}
-                            className="text-primary-600 focus:ring-primary-500 rounded"
-                          />
-                          <div className="ml-3 flex-1">
-                            <div className="flex items-center justify-between">
-                              <span className="font-medium text-gray-900">
-                                {getSkillLevelName(level.id)}
-                              </span>
-                              <Badge
-                                variant={getSkillLevelBadgeVariant(level.id)}
-                                size="sm"
-                              >
-                                {getSkillLevelName(level.id)}
-                              </Badge>
-                            </div>
-                            <div className="text-sm text-gray-500 mt-1">
-                              {level.id === 'beginner' &&
-                                <Trans>New to the sport or casual players</Trans>}
-                              {level.id === 'intermediate' &&
-                                <Trans>Regular players with some experience</Trans>}
-                              {level.id === 'advanced' &&
-                                <Trans>Experienced competitive players</Trans>}
-                            </div>
-                          </div>
-                        </label>
-                      )
-                    })}
-                  </div>
-
-                  {/* Current Selection Summary */}
-                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                    <div className="flex items-start">
-                      <Info
-                        size={16}
-                        className="text-blue-600 mr-2 mt-0.5 flex-shrink-0"
-                      />
-                      <div className="text-sm text-blue-800">
-                        <p className="font-medium mb-1"><Trans>Current Restriction</Trans></p>
-                        <p>
-                          {getSkillLevelDescription(
-                            formData.allowedSkillLevels
-                          )}
-                        </p>
-                        {formData.allowedSkillLevels.length < 3 && (
-                          <p className="mt-2 text-blue-700">
-                            <Trans>
-                              Players without the required skill level in {formData.sport
-                                ? getSportName(formData.sport)
-                                : i18n._(msg`this sport`)} will not be able to join this event.
-                            </Trans>
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-                  <div className="flex items-start">
-                    <Info
-                      size={16}
-                      className="text-gray-600 mr-2 mt-0.5 flex-shrink-0"
-                    />
-                    <div className="text-sm text-gray-700">
-                      <p className="font-medium mb-1">
-                        <Trans>Open to All Skill Levels</Trans>
-                      </p>
-                      <p>
-                        <Trans>
-                          When skill level restrictions are disabled, players of
-                          any skill level can join your event. This is great for
-                          casual games and welcoming new players to the sport.
-                        </Trans>
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <EventPaymentSettings
-              mode={formData.paymentMode ?? 'manual'}
-              requirePayment={formData.requirePayment ?? false}
-              disabled={paymentSettingsLocked}
-              currency={formData.currency}
-              fioConnected={!!fio.data?.connected}
-              amountCents={paymentAmountCents}
-              onChange={(paymentMode, requirePayment) => setFormData((previous) => ({
-                ...previous,
-                paymentMode,
-                requirePayment,
-                ...(paymentMode === 'fio' ? { currency: 'CZK' } : {})
-              }))}
-            />
-            {/* Payment */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-gray-900 flex items-center">
-                <Euro size={20} className="mr-2" />
-                <Trans>Payment (Optional)</Trans>
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
-                <div className="md:col-span-4">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    <Trans>Total Price</Trans>
-                  </label>
-                  <input
-                    type="number"
-                    disabled={paymentSettingsLocked}
-                    value={formData.price}
-                    onChange={(e) =>
-                      handleChange(
-                        'price',
-                        e.target.value ? parseFloat(e.target.value) : ''
-                      )
-                    }
-                    min="0"
-                    step="0.5"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                    placeholder="0"
-                  />
-                  <p className="text-xs text-gray-500 mt-1">
-                    <Trans>Will be divided by participant count</Trans>
-                  </p>
-                  {perPlayerCost && (
-                    <p className="text-xs text-gray-600 mt-2">
-                      <Trans>
-                        ~{perPlayerCost.toFixed(2)} {formData.currency} per player
-                        (based on ideal players)
-                      </Trans>
-                    </p>
-                  )}
-                </div>
-                <div className="md:col-span-3">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    <Trans>Currency</Trans>
-                  </label>
-                  <select
-                    disabled={paymentSettingsLocked || formData.paymentMode === 'fio'}
-                    value={formData.currency}
-                    onChange={(e) => handleChange('currency', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                  >
-                    <option value="CZK">CZK (Kč)</option>
-                    <option value="EUR">EUR (€)</option>
-                    <option value="USD">USD ($)</option>
-                  </select>
-                </div>
-                <div className="md:col-span-5">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    <Trans>Payment Details</Trans>
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.paymentDetails}
-                    onChange={(e) =>
-                      handleChange('paymentDetails', e.target.value)
-                    }
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                    placeholder={i18n._(msg`Revolut: @username or cash on spot`)}
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Visibility */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-gray-900">
-                <Trans>Visibility</Trans>
-              </h3>
-              <div className="flex items-center space-x-4">
-                <label className="flex items-center">
-                  <input
-                    type="radio"
-                    name="visibility"
-                    checked={formData.isPublic}
-                    onChange={() => handleChange('isPublic', true)}
-                    className="text-primary-600 focus:ring-primary-500"
-                  />
-                  <span className="ml-2 text-sm text-gray-700">
-                    <Trans>Public (discoverable by everyone)</Trans>
-                  </span>
-                </label>
-                <label className="flex items-center">
-                  <input
-                    type="radio"
-                    name="visibility"
-                    checked={!formData.isPublic}
-                    onChange={() => handleChange('isPublic', false)}
-                    className="text-primary-600 focus:ring-primary-500"
-                  />
-                  <span className="ml-2 text-sm text-gray-700">
-                    <Trans>Private (invite-only)</Trans>
-                  </span>
-                </label>
-              </div>
-            </div>
-
-
-            {/* Core Group Early Access */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-gray-900">
-                <Trans>Core Group Early Access</Trans>
-              </h3>
-              <label className="flex items-center gap-2 text-sm text-gray-700">
-                <input
-                  type="checkbox"
-                  checked={formData.enableCoreGroup}
-                  onChange={(e) => handleChange('enableCoreGroup', e.target.checked)}
-                  className="text-primary-600 focus:ring-primary-500"
-                />
-                <Trans>Enable private preview for selected users before public visibility</Trans>
-              </label>
-
-              {formData.enableCoreGroup && (
-                <div className="space-y-4 rounded-lg border border-gray-200 p-4 bg-gray-50">
-
-                  <div>
-                    <div className="flex items-center justify-between gap-3">
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        <Trans>Core group</Trans>
-                      </label>
-                      <a
-                        href="/manage-core-groups"
-                        className="text-sm text-primary-600 hover:underline"
-                      >
-                        <Trans>Manage groups</Trans>
-                      </a>
-                    </div>
-                    <select
-                      value={formData.coreGroupId}
-                      onChange={(e) => handleChange('coreGroupId', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                    >
-                      <option value=""><Trans>Select a core group</Trans></option>
-                      {coreGroups.map((group) => (
-                        <option key={group.id} value={group.id}>
-                          {group.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="coreGroupExclusiveHours"
-                      className="block text-sm font-medium text-gray-700 mb-2"
-                    >
-                      <Trans>Early access duration from now (hours)</Trans>
-                    </label>
-                    <input
-                      id="coreGroupExclusiveHours"
-                      type="number"
-                      min={2}
-                      max={24 * 14}
-                      required
-                      value={formData.coreGroupExclusiveHours}
-                      onChange={(event) =>
-                        handleChange('coreGroupExclusiveHours', event.currentTarget.value)
-                      }
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                    />
-                    <p className="text-xs text-gray-500 mt-1">
-                      <Trans>Set from 2 hours up to 14 days (336 hours), counted from now.</Trans>
-                    </p>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Actions */}
-            <div className="flex justify-between items-center pt-6 border-t border-gray-200">
-              <div>
-                {initialData && onCancelEvent && (
-                  <Button
-                    type="button"
-                    variant="danger"
-                    onClick={() => setShowCancelConfirm(true)}
-                  >
-                    <Trans>Cancel Event</Trans>
-                  </Button>
-                )}
-              </div>
-              <div className="flex space-x-4">
-                <Button type="button" variant="outline" onClick={onCancel}>
-                  <Trans>Close</Trans>
+                  <Trans>Cancel Event</Trans>
                 </Button>
-                <Button type="submit" variant="primary">
-                  {isEdit ? <Trans>Update Event</Trans> : <Trans>Create Event</Trans>}
-                </Button>
-              </div>
+              )}
+              <Button type="button" variant="outline" onClick={onCancel}>
+                <Trans>Close</Trans>
+              </Button>
+              <Button type="submit" variant="primary">
+                {isEdit ? <Trans>Update Event</Trans> : <Trans>Create Event</Trans>}
+              </Button>
             </div>
           </form>
         </CardContent>

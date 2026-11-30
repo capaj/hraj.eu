@@ -35,6 +35,7 @@ import { Route as CitiesCitySlugRouteImport } from './routes/cities/$citySlug'
 import { Route as EditEventEventIdRouteImport } from './routes/edit-event.$eventId'
 import { Route as EventsEventIdRouteImport } from './routes/events/$eventId'
 import { Route as ScenariosAboutStatsRouteImport } from './routes/scenarios.about-stats'
+import { Route as ScenariosCreateEventFormRouteImport } from './routes/scenarios.create-event-form'
 import { Route as ScenariosEventCommentImagesRouteImport } from './routes/scenarios.event-comment-images'
 import { Route as ScenariosEventMapRouteImport } from './routes/scenarios.event-map'
 import { Route as ScenariosEventPaymentModesRouteImport } from './routes/scenarios.event-payment-modes'
@@ -187,6 +188,12 @@ const ScenariosAboutStatsRoute = ScenariosAboutStatsRouteImport.update({
   path: '/scenarios/about-stats',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ScenariosCreateEventFormRoute =
+  ScenariosCreateEventFormRouteImport.update({
+    id: '/scenarios/create-event-form',
+    path: '/scenarios/create-event-form',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ScenariosEventCommentImagesRoute =
   ScenariosEventCommentImagesRouteImport.update({
     id: '/scenarios/event-comment-images',
@@ -327,6 +334,7 @@ export interface FileRoutesByFullPath {
   '/edit-event/$eventId': typeof EditEventEventIdRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/scenarios/about-stats': typeof ScenariosAboutStatsRoute
+  '/scenarios/create-event-form': typeof ScenariosCreateEventFormRoute
   '/scenarios/event-comment-images': typeof ScenariosEventCommentImagesRoute
   '/scenarios/event-map': typeof ScenariosEventMapRoute
   '/scenarios/event-payment-modes': typeof ScenariosEventPaymentModesRoute
@@ -376,6 +384,7 @@ export interface FileRoutesByTo {
   '/edit-event/$eventId': typeof EditEventEventIdRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/scenarios/about-stats': typeof ScenariosAboutStatsRoute
+  '/scenarios/create-event-form': typeof ScenariosCreateEventFormRoute
   '/scenarios/event-comment-images': typeof ScenariosEventCommentImagesRoute
   '/scenarios/event-map': typeof ScenariosEventMapRoute
   '/scenarios/event-payment-modes': typeof ScenariosEventPaymentModesRoute
@@ -426,6 +435,7 @@ export interface FileRoutesById {
   '/edit-event/$eventId': typeof EditEventEventIdRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/scenarios/about-stats': typeof ScenariosAboutStatsRoute
+  '/scenarios/create-event-form': typeof ScenariosCreateEventFormRoute
   '/scenarios/event-comment-images': typeof ScenariosEventCommentImagesRoute
   '/scenarios/event-map': typeof ScenariosEventMapRoute
   '/scenarios/event-payment-modes': typeof ScenariosEventPaymentModesRoute
@@ -477,6 +487,7 @@ export interface FileRouteTypes {
     | '/edit-event/$eventId'
     | '/events/$eventId'
     | '/scenarios/about-stats'
+    | '/scenarios/create-event-form'
     | '/scenarios/event-comment-images'
     | '/scenarios/event-map'
     | '/scenarios/event-payment-modes'
@@ -526,6 +537,7 @@ export interface FileRouteTypes {
     | '/edit-event/$eventId'
     | '/events/$eventId'
     | '/scenarios/about-stats'
+    | '/scenarios/create-event-form'
     | '/scenarios/event-comment-images'
     | '/scenarios/event-map'
     | '/scenarios/event-payment-modes'
@@ -575,6 +587,7 @@ export interface FileRouteTypes {
     | '/edit-event/$eventId'
     | '/events/$eventId'
     | '/scenarios/about-stats'
+    | '/scenarios/create-event-form'
     | '/scenarios/event-comment-images'
     | '/scenarios/event-map'
     | '/scenarios/event-payment-modes'
@@ -625,6 +638,7 @@ export interface RootRouteChildren {
   EditEventEventIdRoute: typeof EditEventEventIdRoute
   EventsEventIdRoute: typeof EventsEventIdRoute
   ScenariosAboutStatsRoute: typeof ScenariosAboutStatsRoute
+  ScenariosCreateEventFormRoute: typeof ScenariosCreateEventFormRoute
   ScenariosEventCommentImagesRoute: typeof ScenariosEventCommentImagesRoute
   ScenariosEventMapRoute: typeof ScenariosEventMapRoute
   ScenariosEventPaymentModesRoute: typeof ScenariosEventPaymentModesRoute
@@ -832,6 +846,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ScenariosAboutStatsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/scenarios/create-event-form': {
+      id: '/scenarios/create-event-form'
+      path: '/scenarios/create-event-form'
+      fullPath: '/scenarios/create-event-form'
+      preLoaderRoute: typeof ScenariosCreateEventFormRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/scenarios/event-comment-images': {
       id: '/scenarios/event-comment-images'
       path: '/scenarios/event-comment-images'
@@ -1009,6 +1030,7 @@ const rootRouteChildren: RootRouteChildren = {
   EditEventEventIdRoute: EditEventEventIdRoute,
   EventsEventIdRoute: EventsEventIdRoute,
   ScenariosAboutStatsRoute: ScenariosAboutStatsRoute,
+  ScenariosCreateEventFormRoute: ScenariosCreateEventFormRoute,
   ScenariosEventCommentImagesRoute: ScenariosEventCommentImagesRoute,
   ScenariosEventMapRoute: ScenariosEventMapRoute,
   ScenariosEventPaymentModesRoute: ScenariosEventPaymentModesRoute,
