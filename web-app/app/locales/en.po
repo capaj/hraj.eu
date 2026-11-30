@@ -2279,6 +2279,10 @@ msgstr ""
 msgid "Fraudulent or illegal activity"
 msgstr ""
 
+#: src/components/events/EventPaymentSettings.tsx:270
+msgid "Free of charge"
+msgstr "Free of charge"
+
 #: src/pages/PresskitPage.tsx:139
 msgid "Fresh air, green courts, and a spark of energy."
 msgstr ""
@@ -3849,6 +3853,10 @@ msgstr ""
 msgid "Players on the waitlist will automatically be added when spots become available."
 msgstr ""
 
+#: src/components/events/EventPaymentSettings.tsx:122
+msgid "Players take part free of charge."
+msgstr "Players take part free of charge."
+
 #. placeholder {0}: formData.sport ? getSportName(formData.sport) : i18n._(msg`this sport`)
 #: src/components/events/CreateEventForm.tsx:1056
 msgid "Players without the required skill level in {0} will not be able to join this event."
@@ -4956,6 +4964,10 @@ msgstr ""
 #: src/components/events/EventPaymentsPanel.tsx:164
 msgid "This event is cancelled. Contact the organizer about any refund."
 msgstr "This event is cancelled. Contact the organizer about any refund."
+
+#: src/lib/errorMessages.ts:15
+msgid "This event is free."
+msgstr "This event is free."
 
 #: src/components/events/JoinActionCard.tsx:200
 msgid "This event is full right now, so you were added to the waitlist."

@@ -137,7 +137,7 @@ export const EventDetailsPage: React.FC = () => {
   return <EventDetailsContent key={data.event.id} data={data} />
 }
 
-const EventDetailsContent = ({ data }: { data: {
+export const EventDetailsContent = ({ data }: { data: {
   event: Event
   venue?: Venue
   organizer: User
@@ -175,11 +175,13 @@ const EventDetailsContent = ({ data }: { data: {
   const [showCancelEventModal, setShowCancelEventModal] = useState(false)
   const [cancellationReason, setCancellationReason] = useState('')
   const [isCancellingEvent, setIsCancellingEvent] = useState(false)
-  const [selectedQrImage, setSelectedQrImage] = useState<string | null>(null)
+  const [qrImage, setSelectedQrImage] = useState<string | null>(null)
   const declinePaymentButtonRef = useRef<HTMLButtonElement | null>(null)
   const previouslyFocusedElementRef = useRef<HTMLElement | null>(null)
   const qrDialogRef = useRef<HTMLDivElement | null>(null)
   const currentUserId = session.data?.user?.id
+  const showPayments = event.paymentMode !== 'free'
+  const selectedQrImage = showPayments ? qrImage : null
 
   // Check if current user is a participant
   const isParticipant = currentUserId
@@ -215,7 +217,7 @@ const EventDetailsContent = ({ data }: { data: {
     )
     .map((entry) => entry.user)
 
-  const paidParticipants = new Set(event.paidParticipants ?? [])
+  const paidParticipants = new Set(showPayments ? event.paidParticipants : [])
   const isCurrentUserPaid = currentUserId
     ? paidParticipants.has(currentUserId)
     : false
@@ -309,6 +311,7 @@ const EventDetailsContent = ({ data }: { data: {
 
   useEffect(() => {
     setEvent(initialEvent)
+    if (initialEvent.paymentMode === 'free') setSelectedQrImage(null)
   }, [initialEvent])
 
   useEffect(() => {
@@ -508,14 +511,14 @@ const EventDetailsContent = ({ data }: { data: {
             })
           ]
           : []),
-        ...(event.price
+        ...(showPayments && event.price
           ? [
             i18n._(msg`Price: €{price} per person`.id, {
               price: event.price
             })
           ]
           : []),
-        ...(event.paymentDetails
+        ...(showPayments && event.paymentDetails
           ? [
             i18n._(msg`Payment: {paymentDetails}`.id, {
               paymentDetails: event.paymentDetails
@@ -1215,7 +1218,7 @@ const EventDetailsContent = ({ data }: { data: {
             </Card>
           </div>
 
-          {event.qrCodeImages && event.qrCodeImages.length > 0 && (
+          {showPayments && !!event.qrCodeImages?.length && (
             <div>
               <UploadedPaymentQrCodes event={event} currentUserId={currentUserId} onSelect={setSelectedQrImage} />
             </div>
@@ -1531,10 +1534,10 @@ const EventDetailsContent = ({ data }: { data: {
             />
           </div>
 
-          {(event.paymentMode === 'fio' || event.requirePayment || currentUserId === event.organizerId) && (
+          {showPayments && (event.paymentMode === 'fio' || event.requirePayment || currentUserId === event.organizerId) && (
             <div><EventPaymentsPanel event={event} currentUserId={currentUserId} /></div>
           )}
-          {(event.pendingPayment?.length ?? 0) > 0 && (
+          {showPayments && !!event.pendingPayment?.length && (
             <div>
               <PendingPaymentParticipants
                 players={(event.pendingPayment ?? []).map((id) => ({ id, name: participantsMap.get(id)?.name ?? id }))}
@@ -1545,7 +1548,7 @@ const EventDetailsContent = ({ data }: { data: {
               />
             </div>
           )}
-          {event.paymentMode !== 'fio' && (event.price || organizer?.bankAccount) && (
+          {showPayments && event.paymentMode !== 'fio' && (event.price || organizer?.bankAccount) && (
             <div>
               <EventPaymentCard event={event} bankAccount={organizer?.bankAccount} />
             </div>
@@ -1659,7 +1662,7 @@ const EventDetailsContent = ({ data }: { data: {
                         <Trans>Visit website</Trans>
                       </a>
                     )}
-                    {venue.price ? (
+                    {showPayments && venue.price ? (
                       <div className="flex items-center text-gray-700">
                         <CoinsIcon size={16} className="mr-2 text-gray-500" />
                         {i18n._(msg`Approx. {price} {currency} / hour`.id, {

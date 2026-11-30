@@ -4,6 +4,7 @@ import { getRequest } from '@tanstack/react-start/server'
 import { z } from 'zod'
 import {
   coreGroupT,
+  eventPaymentModes,
   eventT,
   participantT,
   user,
@@ -50,7 +51,7 @@ const UpdateEventSchema = z.object({
   price: z.union([z.number(), z.string()]).optional(),
   currency: z.string().optional(),
   paymentDetails: z.string().optional(),
-  paymentMode: z.enum(['manual', 'fio']).optional(),
+  paymentMode: z.enum(eventPaymentModes).optional(),
   requirePayment: z.boolean().optional(),
   gameRules: z.string().optional(),
   isPublic: z.boolean().optional(),

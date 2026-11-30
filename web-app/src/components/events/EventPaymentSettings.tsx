@@ -2,10 +2,11 @@ import { useId, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Trans } from '@lingui/react/macro'
 import { Link } from '@tanstack/react-router'
-import { Coins, Landmark, HandCoins, X } from 'lucide-react'
+import { Coins, Landmark, HandCoins, Ticket, X } from 'lucide-react'
+import type { EventPaymentMode } from '../../../drizzle/schema'
 import { Button } from '../ui/Button'
 
-type PaymentChoice = 'none' | 'manual' | 'fio'
+type PaymentChoice = EventPaymentMode | 'optional'
 
 export function EventPaymentSettings({
   mode,
@@ -18,18 +19,17 @@ export function EventPaymentSettings({
 }: {
   disabled?: boolean
   currency?: string
-  mode: 'manual' | 'fio'
+  mode: EventPaymentMode
   requirePayment: boolean
   fioConnected: boolean
   amountCents?: number
-  onChange: (mode: 'manual' | 'fio', requirePayment: boolean) => void
+  onChange: (mode: EventPaymentMode, requirePayment: boolean) => void
 }) {
-  let currentChoice: PaymentChoice = 'none'
-  if (mode === 'fio') currentChoice = 'fio'
-  else if (requirePayment) currentChoice = 'manual'
+  const currentChoice = mode === 'manual' && !requirePayment ? 'optional' : mode
 
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState<PaymentChoice>(currentChoice)
+  const draftRequiresPayment = draft === 'manual' || draft === 'fio'
   const dialog = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
@@ -105,18 +105,36 @@ export function EventPaymentSettings({
                   </legend>
                   <div className="space-y-3">
                     <label
-                      className={`block cursor-pointer rounded-lg border p-4 ${draft === 'none' ? 'border-primary-500 bg-primary-50 ring-1 ring-primary-500' : 'border-gray-200'}`}
+                      className={`block cursor-pointer rounded-lg border p-4 ${draft === 'free' ? 'border-primary-500 bg-primary-50 ring-1 ring-primary-500' : 'border-gray-200'}`}
                     >
                       <span className="flex items-center gap-2 font-medium">
                         <input
                           type="radio"
                           name="payment-mode"
-                          value="none"
+                          value="free"
                           disabled={disabled}
-                          checked={draft === 'none'}
-                          onChange={() => setDraft('none')}
+                          checked={draft === 'free'}
+                          onChange={() => setDraft('free')}
                         />
-                        <PaymentModeLabel choice="none" />
+                        <PaymentModeLabel choice="free" />
+                      </span>
+                      <p className="ml-6 mt-2 text-sm text-gray-600">
+                        <Trans>Players take part free of charge.</Trans>
+                      </p>
+                    </label>
+                    <label
+                      className={`block cursor-pointer rounded-lg border p-4 ${draft === 'optional' ? 'border-primary-500 bg-primary-50 ring-1 ring-primary-500' : 'border-gray-200'}`}
+                    >
+                      <span className="flex items-center gap-2 font-medium">
+                        <input
+                          type="radio"
+                          name="payment-mode"
+                          value="optional"
+                          disabled={disabled}
+                          checked={draft === 'optional'}
+                          onChange={() => setDraft('optional')}
+                        />
+                        <PaymentModeLabel choice="optional" />
                       </span>
                       <p className="ml-6 mt-2 text-sm text-gray-600">
                         <Trans>
@@ -199,7 +217,7 @@ export function EventPaymentSettings({
                     </Link>
                   </p>
                 )}
-                {draft !== 'none' && (
+                {draftRequiresPayment && (
                   <p className="rounded-lg bg-primary-50 p-3 text-sm text-primary-900">
                     <Trans>Fixed price per player:</Trans>{' '}
                     <strong>
@@ -226,8 +244,8 @@ export function EventPaymentSettings({
                   disabled={disabled || (draft === 'fio' && !fioConnected)}
                   onClick={() => {
                     onChange(
-                      draft === 'fio' ? 'fio' : 'manual',
-                      draft !== 'none'
+                      draft === 'optional' ? 'manual' : draft,
+                      draftRequiresPayment
                     )
                     close()
                   }}
@@ -244,6 +262,15 @@ export function EventPaymentSettings({
 }
 
 function PaymentModeLabel({ choice }: { choice: PaymentChoice }) {
+  if (choice === 'free')
+    return (
+      <>
+        <Ticket size={17} className="shrink-0" aria-hidden="true" />
+        <span>
+          <Trans>Free of charge</Trans>
+        </span>
+      </>
+    )
   if (choice === 'fio')
     return (
       <>

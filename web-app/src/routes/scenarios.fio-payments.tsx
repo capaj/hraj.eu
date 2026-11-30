@@ -13,6 +13,7 @@ import {
 import { Card, CardContent, CardHeader } from '~/components/ui/Card'
 import { Button } from '~/components/ui/Button'
 import type { Event } from '~/types'
+import type { EventPaymentMode } from '../../drizzle/schema'
 
 export const Route = createFileRoute('/scenarios/fio-payments')({
   beforeLoad: () => {
@@ -105,7 +106,7 @@ function FioPaymentsScenario() {
     return client
   })
   const connection = initialConnection
-  const [mode, setMode] = useState<'manual' | 'fio'>('fio')
+  const [mode, setMode] = useState<EventPaymentMode>('fio')
   const [requirePayment, setRequirePayment] = useState(true)
   const [requests, setRequests] = useState(initialRequests)
   const [cancelled, setCancelled] = useState(false)
@@ -155,7 +156,7 @@ function FioPaymentsScenario() {
           <p className="text-sm text-white/80">FIO BANKA · HRAJ.EU</p>
           <h1 className="mt-2 text-3xl font-bold">{event.title}</h1>
           <p className="mt-2 text-white/80">
-            29. října · 18:30 · 150 Kč / hráč
+            29. října · 18:30{mode !== 'free' && ' · 150 Kč / hráč'}
           </p>
         </div>
         <div className="grid items-start gap-6 lg:grid-cols-2">
@@ -219,27 +220,29 @@ function FioPaymentsScenario() {
               }
             />
           </div>
-          <div className="space-y-6">
-            <EventPaymentsView
-              event={previewEvent}
-              data={{
-                ...data,
-                isOrganizer: false,
-                requests: data.requests.filter(
-                  (request) => request.userId === 'anna'
-                )
-              }}
-              currentUserId="anna"
-              onVerify={confirm}
-            />
-            <EventPaymentsView
-              event={previewEvent}
-              data={data}
-              currentUserId="organizer"
-              onRefresh={() => confirm('anna', true)}
-              onVerify={confirm}
-            />
-          </div>
+          {mode !== 'free' && (
+            <div className="space-y-6">
+              <EventPaymentsView
+                event={previewEvent}
+                data={{
+                  ...data,
+                  isOrganizer: false,
+                  requests: data.requests.filter(
+                    (request) => request.userId === 'anna'
+                  )
+                }}
+                currentUserId="anna"
+                onVerify={confirm}
+              />
+              <EventPaymentsView
+                event={previewEvent}
+                data={data}
+                currentUserId="organizer"
+                onRefresh={() => confirm('anna', true)}
+                onVerify={confirm}
+              />
+            </div>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-3 rounded-xl bg-white/95 p-4">
           <span className="text-sm text-gray-600">

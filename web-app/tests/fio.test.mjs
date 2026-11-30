@@ -20,6 +20,7 @@ import {
   fixedPriceCents
 } from '../src/lib/fio/paymentPolicy.ts'
 import {
+  prepareEventPaymentUpdate,
   reconcileFioStatement,
   resolveEventPayment,
   promotePaymentWaitlist
@@ -437,7 +438,7 @@ test('trusted advance payments confirm on the player declaration and keep unpaid
   )
 })
 
-test('all three payment modes resolve correctly and Fio always requires a saved token and advance payment', async (t) => {
+test('paid modes resolve correctly and Fio always requires a saved token and advance payment', async (t) => {
   const { database } = await createPaymentTestDatabase(t)
   const price = { price: 300, currency: 'CZK', maxParticipants: 2 }
   assert.deepEqual(
@@ -504,12 +505,52 @@ test('all three payment modes resolve correctly and Fio always requires a saved 
   )
 })
 
+test('free mode clears payment terms and lets players book without payment', async (t) => {
+  const { database } = await createPaymentTestDatabase(t)
+  const freePayment = {
+    paymentMode: 'free',
+    requirePayment: false,
+    price: null,
+    paymentDetails: null,
+    pricePerPersonCents: null,
+    fioConnectionId: null
+  }
+  assert.deepEqual(
+    await resolveEventPayment(database, 'anna', {
+      paymentMode: 'free',
+      requirePayment: true,
+      price: 300,
+      currency: 'EUR',
+      maxParticipants: 2
+    }),
+    freePayment
+  )
+
+  const [paidEvent] = await database
+    .update(eventT)
+    .set({ paymentDetails: 'Bank transfer' })
+    .where(eq(eventT.id, 'event'))
+    .returning()
+  const updates = { paymentMode: 'free' }
+  const resolved = await prepareEventPaymentUpdate(database, paidEvent, updates)
+  assert.deepEqual(resolved, freePayment)
+  await database.update(eventT).set({ ...updates, ...resolved }).where(eq(eventT.id, 'event'))
+
+  assert.equal(await join(database, 'anna'), 'confirmed')
+  assert.equal(await join(database, 'petr'), 'confirmed')
+  assert.equal(await join(database, 'jan'), 'waitlisted')
+  await leaveEventHandler(database, { eventId: 'event', userId: 'petr' })
+  assert.equal((await participants(database)).find((p) => p.userId === 'jan').status, 'confirmed')
+  assert.deepEqual(await requests(database), [])
+  await assert.rejects(
+    setManualPaymentHandler(database, { eventId: 'event', actorId: 'anna', paid: true }),
+    /This event is free/
+  )
+})
+
 test('capacity edits preserve issued amounts and payment terms cannot change after booking', async (t) => {
   const { database } = await createPaymentTestDatabase(t)
   const [event] = await database.select().from(eventT)
-  const { prepareEventPaymentUpdate, promotePaymentWaitlist } = await import(
-    '../src/lib/fio/payments.ts'
-  )
   assert.equal(
     (await prepareEventPaymentUpdate(database, event, { idealParticipants: 3 }))
       .pricePerPersonCents,
@@ -528,6 +569,10 @@ test('capacity edits preserve issued amounts and payment terms cannot change aft
   )
   await assert.rejects(
     prepareEventPaymentUpdate(database, event, { paymentMode: 'manual' }),
+    /locked/
+  )
+  await assert.rejects(
+    prepareEventPaymentUpdate(database, event, { paymentMode: 'free' }),
     /locked/
   )
   await assert.rejects(

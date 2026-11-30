@@ -5,7 +5,8 @@ import {
   fioReceiptT,
   participantT,
   paymentRequestT,
-  user
+  user,
+  type EventPaymentMode
 } from '../../../drizzle/schema'
 import type { db } from '../../../drizzle/db'
 import { normalizeEventGuests } from '../eventGuests'
@@ -24,7 +25,7 @@ export async function resolveEventPayment(
   database: PaymentDatabase,
   organizerId: string,
   input: {
-    paymentMode?: 'manual' | 'fio'
+    paymentMode?: EventPaymentMode
     requirePayment?: boolean
     price?: number | null
     currency: string
@@ -33,17 +34,26 @@ export async function resolveEventPayment(
   }
 ) {
   const paymentMode = input.paymentMode ?? 'manual'
+  if (paymentMode === 'free')
+    return {
+      paymentMode,
+      requirePayment: false,
+      price: null,
+      paymentDetails: null,
+      pricePerPersonCents: null,
+      fioConnectionId: null
+    }
+
   // Fio verification always gates attendance; manual tracking can be optional
   // or require the player's own payment declaration.
   const requirePayment =
     paymentMode === 'fio' || (input.requirePayment ?? false)
-  const pricePerPersonCents =
-    paymentMode === 'fio' || requirePayment
-      ? fixedPriceCents(
-          input.price,
-          input.idealParticipants || input.maxParticipants
-        )
-      : null
+  const pricePerPersonCents = requirePayment
+    ? fixedPriceCents(
+        input.price,
+        input.idealParticipants || input.maxParticipants
+      )
+    : null
   if (paymentMode === 'manual')
     return {
       paymentMode,
@@ -238,7 +248,7 @@ export async function prepareEventPaymentUpdate(
     event.paymentMode === 'fio' ||
     event.requirePayment ||
     next.paymentMode === 'fio' ||
-    next.requirePayment
+    (next.paymentMode !== 'free' && next.requirePayment)
   const [booking] = await database
     .select({ id: participantT.id })
     .from(participantT)
@@ -254,7 +264,11 @@ export async function prepareEventPaymentUpdate(
   const divisorChanged =
     event.idealParticipants !== next.idealParticipants ||
     event.maxParticipants !== next.maxParticipants
-  if (paymentChanged || (!booking && fixed && divisorChanged))
+  if (
+    next.paymentMode === 'free' ||
+    paymentChanged ||
+    (!booking && fixed && divisorChanged)
+  )
     return resolveEventPayment(database, event.organizerId, next)
   return {}
 }
