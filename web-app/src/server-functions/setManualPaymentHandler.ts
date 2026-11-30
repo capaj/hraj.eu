@@ -19,6 +19,7 @@ export async function setManualPaymentHandler(
       .where(eq(eventT.id, input.eventId))
     if (!event) throw new Error('Event not found')
     await assertOrganizerHasNotBlocked(tx, event.organizerId, input.actorId)
+    if (event.paymentMode === 'free') throw new Error('This event is free.')
     if (event.paymentMode === 'fio')
       throw new Error('Fio payments can only be confirmed by the bank')
     const targetUserId = input.targetUserId ?? input.actorId

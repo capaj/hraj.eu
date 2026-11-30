@@ -2,7 +2,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
 import { z } from 'zod'
 import { createInsertSchema } from 'drizzle-zod'
-import { coreGroupT, eventT as eventTable } from '../../drizzle/schema'
+import { coreGroupT, eventPaymentModes, eventT as eventTable } from '../../drizzle/schema'
 import { db } from '../../drizzle/db'
 import { and, eq } from 'drizzle-orm'
 import { auth } from './auth'
@@ -25,7 +25,7 @@ const ClientEventSchema = z.object({
   price: z.union([z.number(), z.string()]).optional(),
   currency: z.string().default('CZK'),
   paymentDetails: z.string().optional(),
-  paymentMode: z.enum(['manual', 'fio']).default('manual'),
+  paymentMode: z.enum(eventPaymentModes).default('manual'),
   requirePayment: z.boolean().default(false),
   gameRules: z.string().optional(),
   isPublic: z.boolean().default(true),
@@ -113,7 +113,6 @@ export const createEvent = createServerFn({ method: 'POST' })
     const payment = await resolveEventPayment(db, organizerId, { ...data, price: numericPrice })
 
     const insertData: Partial<InsertedEvent> = {
-      ...payment,
       title: data.title,
       sport: data.sport,
       venueId: data.venueId,
@@ -139,7 +138,8 @@ export const createEvent = createServerFn({ method: 'POST' })
       coreGroupId: validatedCoreGroupId,
       coreGroupExclusiveUntil,
       organizerId,
-      requiredSkillLevel
+      requiredSkillLevel,
+      ...payment
     }
 
     const validated = EventInsertSchema.parse(insertData)

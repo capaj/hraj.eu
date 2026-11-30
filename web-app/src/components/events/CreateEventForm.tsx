@@ -196,6 +196,7 @@ export const CreateEventForm: React.FC<CreateEventFormProps> = ({
       : '48'
   })
 
+  const showPaymentFields = formData.paymentMode !== 'free'
   const calculatedPaymentAmountCents = formData.price
     ? Math.round(Number(formData.price) * 100 / (formData.idealParticipants || formData.maxParticipants))
     : undefined
@@ -319,6 +320,8 @@ export const CreateEventForm: React.FC<CreateEventFormProps> = ({
     onSubmit({
       ...data,
       ...participantLimits,
+      price: showPaymentFields ? data.price : undefined,
+      paymentDetails: showPaymentFields ? data.paymentDetails : undefined,
       reservedParticipants: Math.min(
         Number(data.reservedParticipants),
         participantLimits.maxParticipants - 1
@@ -755,7 +758,7 @@ export const CreateEventForm: React.FC<CreateEventFormProps> = ({
               />
             </div>
 
-            {isEdit && (
+            {isEdit && showPaymentFields && (
               <div className="space-y-4">
                 <h3 className="text-lg font-semibold text-gray-900 flex items-center">
                   <ImageIcon size={20} className="mr-2" />
@@ -1146,75 +1149,76 @@ export const CreateEventForm: React.FC<CreateEventFormProps> = ({
                 ...(paymentMode === 'fio' ? { currency: 'CZK' } : {})
               }))}
             />
-            {/* Payment */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-gray-900 flex items-center">
-                <Euro size={20} className="mr-2" />
-                <Trans>Payment (Optional)</Trans>
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
-                <div className="md:col-span-4">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    <Trans>Total Price</Trans>
-                  </label>
-                  <input
-                    type="number"
-                    disabled={paymentSettingsLocked}
-                    value={formData.price}
-                    onChange={(e) =>
-                      handleChange(
-                        'price',
-                        e.target.value ? parseFloat(e.target.value) : ''
-                      )
-                    }
-                    min="0"
-                    step="0.5"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                    placeholder="0"
-                  />
-                  <p className="text-xs text-gray-500 mt-1">
-                    <Trans>Will be divided by participant count</Trans>
-                  </p>
-                  {perPlayerCost && (
-                    <p className="text-xs text-gray-600 mt-2">
-                      <Trans>
-                        ~{perPlayerCost.toFixed(2)} {formData.currency} per player
-                        (based on ideal players)
-                      </Trans>
+            {showPaymentFields && (
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold text-gray-900 flex items-center">
+                  <Euro size={20} className="mr-2" />
+                  <Trans>Payment (Optional)</Trans>
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+                  <div className="md:col-span-4">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <Trans>Total Price</Trans>
+                    </label>
+                    <input
+                      type="number"
+                      disabled={paymentSettingsLocked}
+                      value={formData.price}
+                      onChange={(e) =>
+                        handleChange(
+                          'price',
+                          e.target.value ? parseFloat(e.target.value) : ''
+                        )
+                      }
+                      min="0"
+                      step="0.5"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                      placeholder="0"
+                    />
+                    <p className="text-xs text-gray-500 mt-1">
+                      <Trans>Will be divided by participant count</Trans>
                     </p>
-                  )}
-                </div>
-                <div className="md:col-span-3">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    <Trans>Currency</Trans>
-                  </label>
-                  <select
-                    disabled={paymentSettingsLocked || formData.paymentMode === 'fio'}
-                    value={formData.currency}
-                    onChange={(e) => handleChange('currency', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                  >
-                    <option value="CZK">CZK (Kč)</option>
-                    <option value="EUR">EUR (€)</option>
-                    <option value="USD">USD ($)</option>
-                  </select>
-                </div>
-                <div className="md:col-span-5">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    <Trans>Payment Details</Trans>
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.paymentDetails}
-                    onChange={(e) =>
-                      handleChange('paymentDetails', e.target.value)
-                    }
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                    placeholder={i18n._(msg`Revolut: @username or cash on spot`)}
-                  />
+                    {perPlayerCost && (
+                      <p className="text-xs text-gray-600 mt-2">
+                        <Trans>
+                          ~{perPlayerCost.toFixed(2)} {formData.currency} per player
+                          (based on ideal players)
+                        </Trans>
+                      </p>
+                    )}
+                  </div>
+                  <div className="md:col-span-3">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <Trans>Currency</Trans>
+                    </label>
+                    <select
+                      disabled={paymentSettingsLocked || formData.paymentMode === 'fio'}
+                      value={formData.currency}
+                      onChange={(e) => handleChange('currency', e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    >
+                      <option value="CZK">CZK (Kč)</option>
+                      <option value="EUR">EUR (€)</option>
+                      <option value="USD">USD ($)</option>
+                    </select>
+                  </div>
+                  <div className="md:col-span-5">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <Trans>Payment Details</Trans>
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.paymentDetails}
+                      onChange={(e) =>
+                        handleChange('paymentDetails', e.target.value)
+                      }
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                      placeholder={i18n._(msg`Revolut: @username or cash on spot`)}
+                    />
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
 
             {/* Visibility */}
             <div className="space-y-4">

@@ -12,6 +12,7 @@ const errorMessages = {
   'Connect your Fio account in your profile first': msg`Connect your Fio account in your profile first`,
   'Fio payments require CZK': msg`Fio payments require CZK`,
   'Payment requires a positive price': msg`Payment requires a positive price`,
+  'This event is free.': msg`This event is free.`,
   'Payment settings are locked after the first registration': msg`Payment settings are locked after the first registration`,
   'Capacity cannot be lower than existing bookings': msg`Capacity cannot be lower than existing bookings`,
   'Fio payments can only be confirmed by the bank': msg`Fio payments can only be confirmed by the bank`,

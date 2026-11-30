@@ -140,6 +140,7 @@ export const getEventPayments = createServerFn({ method: 'GET' })
       .where(eq(eventT.id, data.eventId))
     if (!event) throw new Error('Event not found')
     await assertOrganizerHasNotBlocked(db, event.organizerId, userId)
+    if (event.paymentMode === 'free') throw new Error('This event is free.')
     const isOrganizer = event.organizerId === userId
     const participants = await db
       .select({

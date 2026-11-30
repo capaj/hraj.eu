@@ -1,3 +1,5 @@
+import type { EventPaymentMode } from '../../drizzle/schema'
+
 export interface User {
   id: string
   email: string
@@ -71,7 +73,7 @@ export interface Event {
   cancellationDeadlineHours?: number
   price?: number
   currency?: string
-  paymentMode?: 'manual' | 'fio'
+  paymentMode?: EventPaymentMode
   requirePayment?: boolean
   pricePerPersonCents?: number
   pendingPayment?: string[]

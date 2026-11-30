@@ -71,6 +71,9 @@ export const eventStatuses = [
   'completed'
 ] as const
 
+export const eventPaymentModes = ['free', 'manual', 'fio'] as const
+export type EventPaymentMode = (typeof eventPaymentModes)[number]
+
 export const eventT = sqliteTable(
   'event',
   {
@@ -98,7 +101,7 @@ export const eventT = sqliteTable(
     price: real('price'),
     currency: text('currency').default('CZK').notNull(),
     paymentDetails: text('payment_details'),
-    paymentMode: text('payment_mode', { enum: ['manual', 'fio'] })
+    paymentMode: text('payment_mode', { enum: eventPaymentModes })
       .notNull()
       .default('manual'),
     requirePayment: integer('require_payment', { mode: 'boolean' })

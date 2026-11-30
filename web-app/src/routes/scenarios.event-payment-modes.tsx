@@ -5,19 +5,26 @@ import {
   CreateEventForm,
   type CreateEventFormData
 } from '~/components/events/CreateEventForm'
+import type { EventPayments } from '~/components/events/EventPaymentsPanel'
 import {
   ConnectedFioCard,
   type FioConnection
 } from '~/components/user/FioConnectionCard'
 import { authSessionQueryKey } from '~/lib/auth-client'
 import { fioConnectionQueryKey } from '~/lib/fio/queryKeys'
-import type { Venue } from '~/types'
+import { EventDetailsContent } from '~/pages/EventDetailsPage'
+import type { Event, User, Venue } from '~/types'
 
 export const Route = createFileRoute('/scenarios/event-payment-modes')({
   beforeLoad: () => {
     if (!import.meta.env.DEV) throw notFound()
   },
-  component: EventPaymentModesScenario
+  validateSearch: (search: Record<string, unknown>) => ({
+    detail:
+      search.detail === 'free' || search.detail === 'paid' ? search.detail : undefined,
+    asPlayer: search.asPlayer === true ? true : undefined
+  }),
+  component: EventPaymentScenario
 })
 
 const connection: NonNullable<FioConnection> = {
@@ -37,7 +44,7 @@ const venue: Venue = {
   lat: 50.126,
   lng: 14.507,
   type: 'outdoor',
-  sports: ['football'],
+  sports: ['soccer'],
   facilities: [],
   photos: [],
   price: 1800,
@@ -49,7 +56,7 @@ const venue: Venue = {
 }
 const initialData: Partial<CreateEventFormData> = {
   title: 'Čtvrteční fotbal v Letňanech',
-  sport: 'football',
+  sport: 'soccer',
   venueId: venue.id,
   startTime: '18:30',
   duration: 90,
@@ -60,6 +67,104 @@ const initialData: Partial<CreateEventFormData> = {
   currency: 'CZK'
 }
 const loadOptions = async () => ({ venues: [venue], coreGroups: [] })
+
+function EventPaymentScenario() {
+  const { detail, asPlayer } = Route.useSearch()
+  if (detail) {
+    return (
+      <EventPaymentDetailScenario
+        key={`${detail}:${asPlayer}`}
+        free={detail === 'free'}
+        asPlayer={asPlayer}
+      />
+    )
+  }
+  return <EventPaymentModesScenario />
+}
+
+const players: User[] = ['Jan Novák', 'Anna Dvořáková', 'Petr Svoboda'].map(
+  (name, index) => ({
+    id: index === 0 ? 'organizer' : `player-${index}`,
+    name,
+    email: `player-${index}@example.test`,
+    karmaPoints: 10,
+    skillLevels: {},
+    notificationPreferences: {},
+    preferredCurrency: 'CZK',
+    createdAt: venue.createdAt
+  })
+)
+const [host, anna, petr] = players
+const organizer = { ...host, bankAccount: connection.accountNumber }
+const eventId = 'event-payment-preview'
+
+function EventPaymentDetailScenario({
+  free,
+  asPlayer
+}: {
+  free: boolean
+  asPlayer?: boolean
+}) {
+  const [date] = useState(() => new Date(Date.now() + 7 * 86_400_000))
+  const [queryClient] = useState(() => {
+    const client = new QueryClient({
+      defaultOptions: { queries: { enabled: false, staleTime: Infinity } }
+    })
+    const userId = asPlayer ? 'new-player' : organizer.id
+    client.setQueryData(authSessionQueryKey, { user: { id: userId } })
+    client.setQueryData<EventPayments>(['event-payments', eventId, userId], {
+      isOrganizer: !asPlayer,
+      connection: null,
+      requests: [],
+      participants: []
+    })
+    return client
+  })
+  const event: Event = {
+    id: eventId,
+    title: 'Večerní fotbal v Letňanech',
+    description: '',
+    sport: 'soccer',
+    venueId: venue.id,
+    date,
+    startTime: '18:30',
+    duration: 90,
+    minParticipants: 2,
+    idealParticipants: 5,
+    maxParticipants: 6,
+    cutoffTime: date,
+    organizerId: organizer.id,
+    isPublic: true,
+    participants: [organizer.id, anna.id],
+    participantPlusOnes: {},
+    waitlist: [],
+    status: 'open',
+    createdAt: venue.createdAt,
+    updatedAt: venue.updatedAt,
+    gameRules: 'Sraz 10 minut před začátkem. Vezměte si světlé a tmavé tričko.',
+    paymentMode: free ? 'free' : 'manual',
+    requirePayment: !free,
+    price: free ? undefined : 1200,
+    currency: 'CZK',
+    pendingPayment: free ? [] : [petr.id],
+    paidParticipants: [anna.id],
+    qrCodeImages: ['/scenarios/trust-payment.svg']
+  }
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <EventDetailsContent
+        data={{
+          event,
+          venue: { ...venue, type: 'indoor' },
+          organizer,
+          participants: players,
+          comments: []
+        }}
+      />
+    </QueryClientProvider>
+  )
+}
 
 function EventPaymentModesScenario() {
   const [queryClient] = useState(() => {
@@ -143,7 +248,9 @@ function EventPaymentModesScenario() {
             />
             Payment settings locked
           </label>
-          <output aria-label="Submitted payment settings">{submitted}</output>
+          <output aria-label="Submitted payment settings" className="min-w-0 break-all">
+            {submitted}
+          </output>
         </div>
         <QueryClientProvider client={queryClient}>
           {view === 'profile' ? (
@@ -160,8 +267,8 @@ function EventPaymentModesScenario() {
               paymentSettingsLocked={locked}
               initialData={initialData}
               loadOptions={loadOptions}
-              onSubmit={(data) =>
-                setSubmitted(`${data.paymentMode}:${data.requirePayment}`)
+              onSubmit={({ paymentMode, requirePayment, price, paymentDetails }) =>
+                setSubmitted(JSON.stringify({ paymentMode, requirePayment, price, paymentDetails }))
               }
               onCancel={() => {}}
             />

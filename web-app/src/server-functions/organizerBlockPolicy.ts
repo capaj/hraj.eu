@@ -37,7 +37,7 @@ export async function assertEventAccess(
   viewerId?: string
 ) {
   const [event] = await database
-    .select({ organizerId: eventT.organizerId })
+    .select({ organizerId: eventT.organizerId, paymentMode: eventT.paymentMode })
     .from(eventT)
     .where(eq(eventT.id, eventId))
     .limit(1)

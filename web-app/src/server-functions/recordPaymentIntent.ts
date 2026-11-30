@@ -30,25 +30,28 @@ export const recordPaymentIntent = createServerFn({ method: 'POST' })
       throw new Error('You must be signed in to record payment intent')
     }
 
-    await assertEventAccess(db, data.eventId, session.user.id)
+    return db.transaction(async (tx) => {
+      const event = await assertEventAccess(tx, data.eventId, session.user.id)
+      if (event.paymentMode === 'free') throw new Error('This event is free.')
 
-    const participant = await db.query.participantT.findFirst({
-      where: and(
-        eq(participantT.eventId, data.eventId),
-        eq(participantT.userId, session.user.id)
-      )
+      const participant = await tx.query.participantT.findFirst({
+        where: and(
+          eq(participantT.eventId, data.eventId),
+          eq(participantT.userId, session.user.id)
+        )
+      })
+
+      if (!participant) {
+        throw new Error('You must join this event to record payment intent')
+      }
+
+      if (!participant.paymentIntentRecordedAt) {
+        await tx
+          .update(participantT)
+          .set({ paymentIntentRecordedAt: new Date() })
+          .where(eq(participantT.id, participant.id))
+      }
+
+      return { success: true }
     })
-
-    if (!participant) {
-      throw new Error('You must join this event to record payment intent')
-    }
-
-    if (!participant.paymentIntentRecordedAt) {
-      await db
-        .update(participantT)
-        .set({ paymentIntentRecordedAt: new Date() })
-        .where(eq(participantT.id, participant.id))
-    }
-
-    return { success: true }
   })

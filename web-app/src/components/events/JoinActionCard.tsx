@@ -79,7 +79,9 @@ export const JoinActionCard = ({
   const isParticipant = currentUserId
     ? event.participants.includes(currentUserId)
     : false
+  const requiresPayment = event.paymentMode !== 'free' && !!event.requirePayment
   const isPendingPayment =
+    event.paymentMode !== 'free' &&
     !!currentUserId && !!event.pendingPayment?.includes(currentUserId)
   const pendingMessage = (
     <div
@@ -91,7 +93,7 @@ export const JoinActionCard = ({
   )
   const hasFixedBooking =
     (isParticipant || isPendingPayment) &&
-    (event.paymentMode === 'fio' || !!event.requirePayment)
+    (event.paymentMode === 'fio' || requiresPayment)
   const reservedAwareHeadcount = getTotalReservedAwareHeadcount(event)
   const reservedParticipants = event.reservedParticipants ?? 0
   const availablePublicSpots = getAvailablePublicSpots(event)
@@ -110,7 +112,7 @@ export const JoinActionCard = ({
 
   let joinButtonText = i18n._(msg`Join Waitlist`)
   if (isSpotAvailable) {
-    joinButtonText = event.requirePayment
+    joinButtonText = requiresPayment
       ? i18n._(msg`Join and pay`)
       : i18n._(msg`Join Game`)
   }
@@ -389,7 +391,7 @@ export const JoinActionCard = ({
           </div>
         )}
 
-        {event.requirePayment && !isParticipant && !isPendingPayment && (
+        {requiresPayment && !isParticipant && !isPendingPayment && (
           <p className="mb-3 text-sm text-amber-800">
             <Trans>Payment is required to confirm your attendance.</Trans>{' '}
             {event.pricePerPersonCents
